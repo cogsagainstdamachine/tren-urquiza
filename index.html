@@ -37,417 +37,225 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --ink:#2d2d2d;
-  --ink-mid:#4a4a4a;
-  --ink-light:#7a7a7a;
-  --teal:#00bcb4;
-  --teal-dark:#009990;
-  --teal-xlight:#e5f9f8;
-  --teal-light:#99e5e2;
-  --paper:#f5f5f5;
-  --white:#ffffff;
-  --rule:#ddeaec;
-  --accent:#e05a20;
-  --green:#1aad6e;
-  --yellow:#e09500;
+  color-scheme:dark;            /* native pickers, selects and the time field go dark too */
+  --paper:#101214;              /* page */
+  --white:#1c1f23;              /* cards and panels (the name is older than the dark theme) */
+  --field:#262a30;              /* inputs inside a panel */
+  --rule:#343a42;
+  --ink:#f1f3f5;
+  --ink-mid:#c8ced4;
+  --ink-light:#9ba5ae;
+  --teal:#3fd0c7;
+  --teal-dark:#5fdad2;          /* teal for text on dark */
+  --teal-xlight:#12302e;
+  --teal-light:#22625d;
+  --on-teal:#04201e;            /* text on a teal fill */
+  --line:#e07820;               /* the Urquiza orange */
+  --accent:#ff8f57;
+  --green:#4fd492;
+  --yellow:#f0b43c;
+  --note-bg:#2c2414;
+  --note-ink:#f5d58f;
   --font-display:'Montserrat',sans-serif;
   --font-body:'Montserrat',sans-serif;
 }
 html{font-size:16px}
 body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.5}
 
-.skip{position:absolute;top:-60px;left:1rem;background:var(--teal);color:#fff;padding:.4rem .9rem;border-radius:0 0 6px 6px;font-weight:600;font-size:.85rem;z-index:9999;text-decoration:none;transition:top .2s}
+.skip{position:absolute;top:-60px;left:1rem;background:var(--teal);color:var(--on-teal);padding:.4rem .9rem;border-radius:0 0 6px 6px;font-weight:600;font-size:.85rem;z-index:9999;text-decoration:none;transition:top .2s}
 .skip:focus{top:0}
 
 /* ── TOP BAR ── */
 .topbar{
   background:var(--white);color:var(--ink);
   display:flex;align-items:center;justify-content:space-between;
-  padding:.7rem 1.5rem .6rem;
-  position:sticky;top:0;z-index:200;
-  box-shadow:0 2px 8px rgba(0,0,0,.06);
-  gap:1rem;
+  padding:.75rem 1.25rem .85rem;gap:1rem;
 }
 .topbar-line{
-  position:absolute;
-  bottom:0;left:0;right:0;
-  height:6px;
-  pointer-events:none;
-  background:#e07820;
-  display:flex;align-items:center;
-  justify-content:space-between;
-  padding:0;
-  overflow:visible;
+  position:absolute;bottom:0;left:0;right:0;height:5px;pointer-events:none;
+  background:var(--line);display:flex;align-items:center;justify-content:space-between;
 }
 .topbar-line span{
-  display:block;
-  width:8px;height:8px;
-  border-radius:50%;
-  background:#fff;
-  border:2px solid #e07820;
-  flex-shrink:0;
-  box-shadow:0 0 0 1px #e07820;
-  position:relative;z-index:1;
+  display:block;width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--white);border:2px solid var(--line);position:relative;z-index:1;
 }
-.topbar-line span.terminal{
-  width:11px;height:11px;
-  border-width:2.5px;
-}
+.topbar-line span.terminal{width:11px;height:11px;border-width:2.5px}
 .topbar-left{display:flex;align-items:center;gap:.85rem;min-width:0}
-.train-icon{
-  width:38px;height:38px;flex-shrink:0;
-  background:rgba(0,155,155,.15);
-  border:1.5px solid var(--teal-dark);
-  border-radius:8px;
-  display:flex;align-items:center;justify-content:center;
-}
-.train-icon svg{width:20px;height:20px}
 .brand{min-width:0}
 .brand-name{font-family:var(--font-display);font-size:1.1rem;letter-spacing:3px;font-weight:800;text-transform:uppercase;line-height:1;color:var(--ink);white-space:nowrap}
-.brand-sub{font-size:.62rem;font-weight:600;color:var(--teal);letter-spacing:.7px;text-transform:uppercase;margin-top:1px}
+.brand-sub{font-size:.62rem;font-weight:600;color:var(--teal-dark);letter-spacing:.7px;text-transform:uppercase;margin-top:2px}
 .topbar-right{text-align:right;flex-shrink:0}
 @media(max-width:720px){.topbar-right{display:none}}
 .clock{font-family:var(--font-display);font-size:1.2rem;letter-spacing:3px;font-weight:700;color:var(--teal);line-height:1}
 .dateline{font-size:.62rem;color:var(--ink-light);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
 
-
-/* ── DESKTOP SEARCH BAR ── */
-.search-bar{ display:none; }
-
-@media(min-width:721px){
-  .pane.pane-route,.pane.pane-time{ display:none; }
-
-  /* Outer wrapper — full width with background */
-  .search-bar{
-    display:block;
-    background:var(--paper);
-    border-bottom:1px solid var(--rule);
-    padding:2rem 1.5rem;
-  }
-
-  /* Inner card — max-width centered, white, with shadow like DB */
-  .sb-inner{
-    max-width:860px;
-    margin:0 auto;
-    background:var(--white);
-    border:1.5px solid var(--rule);
-    border-radius:10px;
-    box-shadow:0 2px 16px rgba(0,0,0,.08);
-    padding:1.2rem 1.4rem 1rem;
-  }
-
-  /* ── Row 1: main inputs ── */
-  .sb-row1{
-    display:flex;align-items:center;gap:.75rem;
-  }
-
-  /* Large input field */
-  .sb-field{
-    flex:1;display:flex;align-items:center;gap:.75rem;
-    background:#f0f2f4;border-radius:8px;
-    padding:.75rem 1.1rem;
-    border:2px solid transparent;
-    transition:border-color .15s,background .15s;
-    cursor:pointer;min-width:0;
-  }
-  .sb-field:focus-within{
-    background:#fff;border-color:var(--teal);
-    box-shadow:0 0 0 3px rgba(0,188,180,.12);
-  }
-  .sb-field-icon{ color:#9aabb5;flex-shrink:0; }
-  .sb-field-inner{ flex:1;min-width:0; }
-  .sb-field-label{
-    font-size:.68rem;font-weight:700;text-transform:uppercase;
-    letter-spacing:.8px;color:var(--ink-light);
-    display:block;margin-bottom:.1rem;
-  }
-  .sb-field select,
-  .sb-field input[type="time"]{
-    border:none;background:transparent;outline:none;
-    font-family:var(--font-body);font-size:1rem;font-weight:600;
-    color:var(--ink);width:100%;cursor:pointer;padding:0;
-    -webkit-appearance:none;appearance:none;
-  }
-  .sb-field select option{ font-weight:400; }
-  .sb-field select:invalid,.sb-field select[value=""]{color:var(--ink-light)}
-
-  /* Swap button */
-  .sb-swap{
-    display:flex;align-items:center;justify-content:center;
-    width:38px;height:38px;flex-shrink:0;
-    background:#f0f2f4;border:none;border-radius:50%;
-    color:var(--ink-mid);cursor:pointer;
-    transition:all .15s;
-  }
-  .sb-swap:hover{ background:var(--teal);color:#fff; }
-
-  /* Search button */
-  .sb-btn{
-    background:var(--teal);color:#fff;
-    border:none;border-radius:8px;
-    padding:.85rem 2rem;flex-shrink:0;
-    font-family:var(--font-body);font-size:1rem;font-weight:700;
-    letter-spacing:.5px;cursor:pointer;
-    transition:background .15s;white-space:nowrap;
-  }
-  .sb-btn:hover{ background:var(--teal-dark); }
-
-  /* ── Row 2: day + time ── */
-  .sb-row2{
-    display:flex;align-items:center;gap:.5rem;
-    margin-top:.7rem;
-    padding-left:.2rem;
-  }
-  .sb-row2-label{
-    font-size:.72rem;font-weight:600;color:var(--ink-light);
-    text-transform:uppercase;letter-spacing:.6px;margin-right:.2rem;
-  }
-  .sb-pill{
-    font-family:var(--font-body);font-size:.78rem;font-weight:600;
-    padding:.3rem .75rem;border-radius:20px;
-    border:1.5px solid var(--rule);background:var(--white);
-    color:var(--ink-mid);cursor:pointer;white-space:nowrap;
-    transition:all .12s;
-  }
-  .sb-pill.on{ background:var(--teal);border-color:var(--teal);color:#fff; }
-  .sb-pill:hover:not(.on){ border-color:var(--teal);color:var(--teal); }
-
-  .sb-divider{ width:1px;height:18px;background:var(--rule);margin:0 .25rem;flex-shrink:0; }
-
-  .sb-time-wrap{
-    display:flex;align-items:center;gap:.5rem;
-    background:#f0f2f4;border-radius:6px;
-    padding:.28rem .7rem;border:1.5px solid transparent;
-    transition:border-color .15s;
-  }
-  .sb-time-wrap:focus-within{ border-color:var(--teal); }
-  .sb-time-wrap input[type="time"]{
-    border:none;background:transparent;outline:none;
-    font-family:var(--font-body);font-size:.85rem;font-weight:600;
-    color:var(--ink);padding:0;-webkit-appearance:none;appearance:none;
-  }
-}
-
-/* ── LAYOUT ── */
-.layout{
-  display:grid;
-  grid-template-columns:360px 1fr;
-  height:calc(100vh - 116px); /* account for topbar + search bar */
-  overflow:hidden;
-}
-@media(min-width:721px){
-  /* On desktop, full-width single column for results */
-  .layout{grid-template-columns:1fr;height:auto;overflow:visible;max-width:860px;margin:0 auto;}
-  .left-col{border-right:none;overflow-y:visible;}
-}
-@media(max-width:720px){
-  .layout{grid-template-columns:1fr;height:auto;overflow:visible}
-  .map-col{display:none}
-}
-
-/* ── LEFT COLUMN ── */
-.left-col{
-  display:flex;flex-direction:column;
-  background:var(--white);
-  border-right:1px solid var(--rule);
-  overflow-y:auto;
-}
-
-.pane{padding:1.1rem 1.4rem;border-bottom:1px solid var(--rule)}
-.pane:last-child{border-bottom:none}
+/* ── LAYOUT: one column at every width ── */
+.layout{max-width:640px;margin:0 auto;padding:1rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
+@media(min-width:721px){.layout{padding:1.75rem 1.5rem 2rem}}
+.pane{min-width:0}
 
 .eyebrow{
   font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1.3px;
-  color:var(--teal-dark);margin-bottom:.75rem;
-  display:flex;align-items:center;gap:.5rem;
+  color:var(--teal-dark);margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem;
 }
 .eyebrow::before{content:'';width:14px;height:2px;background:var(--teal);border-radius:2px;display:block}
 
-/* DAY PILLS */
-.pills{display:flex;gap:.4rem}
-.pill{
-  flex:1;padding:.5rem .3rem;text-align:center;
-  border:1.5px solid var(--rule);border-radius:20px;
-  background:var(--white);
-  font-family:var(--font-body);font-size:.82rem;font-weight:600;color:var(--ink-mid);
-  cursor:pointer;transition:all .15s;user-select:none;
+/* ── PLANNER: De / A, swap, "Salir ahora" ── */
+.planner{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:.75rem}
+.route{position:relative;display:flex;flex-direction:column;gap:.5rem;padding-right:3.6rem}
+.route-row{
+  display:flex;align-items:center;gap:.6rem;min-height:54px;padding:0 .85rem;
+  background:var(--field);border-radius:6px;border:2px solid transparent;cursor:pointer;
+  transition:border-color .15s;
 }
-.pill:hover{border-color:var(--teal);color:var(--teal)}
-.pill.on{background:var(--teal);border-color:var(--teal);color:#fff}
-.pill:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.25)}
-
-/* ROUTE FIELDS — mobile, same visual language as desktop */
-.field{display:flex;align-items:center;gap:.75rem;
-  background:#f0f2f4;border-radius:8px;
-  padding:.7rem 1rem;
-  border:2px solid transparent;
+.route-row:focus-within{border-color:var(--teal)}
+.route-lbl{width:1.5rem;flex-shrink:0;font-size:1.05rem;font-weight:700;color:var(--ink-light)}
+.route-bar{width:6px;height:26px;border-radius:2px;flex-shrink:0}
+.route-bar.o{background:var(--teal)}
+.route-bar.d{background:var(--accent)}
+.route-row select{
+  flex:1;min-width:0;padding:.85rem 0;border:none;background:transparent;outline:none;
+  font-family:var(--font-body);font-size:1.05rem;font-weight:700;color:var(--ink);
+  appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;
+}
+.route-row select:invalid{color:var(--ink-light);font-weight:500}
+.route-row select option{background:var(--white);color:var(--ink);font-weight:500}
+.swap{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:48px;height:48px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--field);border:2px solid var(--rule);color:var(--teal);cursor:pointer;
   transition:border-color .15s,background .15s;
 }
-.field:focus-within{
-  background:#fff;border-color:var(--teal);
-  box-shadow:0 0 0 3px rgba(0,188,180,.12);
+.swap:hover{border-color:var(--teal)}
+.swap:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
+
+.when{margin-top:.6rem;padding-top:.3rem;border-top:1px solid var(--rule)}
+.when-btn{
+  display:flex;align-items:center;gap:.4rem;width:100%;min-height:46px;padding:0 .2rem;
+  background:none;border:none;cursor:pointer;text-align:left;
+  font-family:var(--font-body);font-size:1.2rem;font-weight:700;color:var(--ink-light);
 }
-.field-icon{color:#9aabb5;flex-shrink:0}
-.field-inner{flex:1;min-width:0}
-.field label{
-  font-size:.68rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.8px;color:var(--ink-light);
-  display:block;margin-bottom:.1rem;
+.when-btn strong{color:var(--teal);font-weight:700}
+.when-btn svg{margin-left:auto;color:var(--ink-light);transition:transform .2s}
+.when-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.when-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal);border-radius:6px}
+.when-panel{display:flex;flex-direction:column;gap:.6rem;padding:.4rem 0 .2rem}
+.when-panel[hidden]{display:none}
+
+.pills{display:flex;gap:.4rem}
+.pill{
+  flex:1;min-height:44px;padding:.5rem .3rem;text-align:center;
+  border:1.5px solid var(--rule);border-radius:6px;background:var(--field);
+  font-family:var(--font-body);font-size:.85rem;font-weight:600;color:var(--ink-mid);
+  cursor:pointer;transition:all .15s;user-select:none;
 }
-.field select,.field input[type="time"]{
-  display:block;width:100%;
-  border:none;background:transparent;outline:none;
-  font-family:var(--font-body);font-size:1rem;font-weight:600;
-  color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer;padding:0;
+.pill:hover{border-color:var(--teal)}
+.pill.on{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.pill:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,208,199,.45)}
+.when-row{display:flex;gap:.5rem}
+.time-field{
+  flex:1;display:flex;align-items:center;gap:.6rem;padding:0 .85rem;min-height:46px;
+  background:var(--field);border-radius:6px;border:2px solid transparent;color:var(--ink-light);
 }
-.field select:invalid,.field select[value=""]{color:var(--ink-light)}
+.time-field:focus-within{border-color:var(--teal)}
+.time-field input{
+  flex:1;min-width:0;border:none;background:transparent;outline:none;padding:0;
+  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
+}
 input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
-input[type="time"]{-webkit-appearance:none;appearance:none}
-
-.route-stack{display:flex;flex-direction:column;gap:.6rem}
-.swap-row{
-  display:flex;align-items:center;gap:.5rem;padding:.1rem 0;
-}
-.swap-rule{flex:1;height:1px;background:var(--rule)}
-.swap-btn{
-  width:32px;height:32px;border-radius:50%;
-  border:none;background:#f0f2f4;
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:all .15s;flex-shrink:0;color:var(--ink-mid);
-}
-.swap-btn:hover{background:var(--teal);color:#fff}
-.swap-btn path{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.swap-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.25)}
-
-.time-row{display:flex;gap:.7rem;align-items:stretch}
-.time-row .field{flex:1}
 .btn-now{
-  width:100%;
-  padding:.62rem;
-  background:transparent;
-  border:1.5px solid var(--teal);
-  border-radius:7px;
-  color:var(--teal-dark);
-  font-family:var(--font-body);
-  font-size:.82rem;font-weight:600;
-  letter-spacing:.4px;
-  cursor:pointer;
-  transition:all .15s;
-  display:flex;align-items:center;justify-content:center;gap:.4rem;
+  flex:none;min-height:46px;padding:0 1.1rem;border-radius:6px;cursor:pointer;
+  background:transparent;border:1.5px solid var(--teal);color:var(--teal);
+  font-family:var(--font-body);font-size:.9rem;font-weight:700;transition:all .15s;
 }
-.btn-now:hover{background:var(--teal);color:#fff}
-.btn-now:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.25)}
-.btn{
-  padding:.85rem 1.4rem;background:var(--teal);color:#fff;
-  font-family:var(--font-body);font-size:1rem;font-weight:700;letter-spacing:.5px;
-  border:none;border-radius:8px;cursor:pointer;white-space:nowrap;
-  transition:background .15s,transform .1s;
-  display:flex;align-items:center;justify-content:center;
-}
-.btn:hover{background:var(--teal-dark)}
-.btn:active{transform:scale(.98)}
-.btn:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.3)}
+.btn-now:hover{background:var(--teal);color:var(--on-teal)}
+.btn-now:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,208,199,.45)}
 
-/* RESULTS */
-.results-empty{text-align:center;padding:2rem 1rem;color:var(--ink-light);font-size:.85rem}
-.results-empty .icon{font-size:2rem;display:block;margin-bottom:.5rem}
+/* ── RESULTS ── */
+.results-empty{text-align:center;padding:2rem 1rem;color:var(--ink-light);font-size:.9rem}
+.results-note{font-size:.75rem;color:var(--ink-light);margin:0 0 .6rem .15rem;text-wrap:balance}
+.cards{display:flex;flex-direction:column;gap:.6rem}
 
-.results-top{margin-bottom:.85rem}
-.results-heading{font-family:var(--font-display);font-size:1.1rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--ink);line-height:1}
-.results-route{font-size:.875rem;color:var(--ink-light);margin-top:.2rem}
-
-.cards{display:flex;flex-direction:column;gap:.45rem}
-
+/* A trip on one line: "12:40 - 12:51 (11 min)", how long until it on the right,
+   the terminal it runs to underneath. The duration drops below the times when
+   the line is too narrow for both. */
 .card{
-  display:grid;grid-template-columns:auto 1fr auto;
-  align-items:center;gap:.7rem;
-  padding:.8rem .9rem;
-  border-radius:8px;border:1.5px solid var(--rule);background:var(--paper);
-  animation:fadeUp .22s ease both;
-  transition:border-color .15s,box-shadow .15s;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
+  column-gap:.75rem;row-gap:.55rem;padding:.85rem 1rem;
+  background:var(--white);border:1.5px solid transparent;border-radius:8px;cursor:pointer;
+  animation:fadeUp .22s ease both;transition:border-color .15s;
 }
-.card:hover{border-color:var(--teal-light);box-shadow:0 2px 10px rgba(0,155,155,.1)}
-.card.next{background:var(--white);border-color:var(--teal);box-shadow:0 3px 14px rgba(0,155,155,.14)}
-
+.card:hover{border-color:var(--rule)}
+.card.next{border-color:var(--teal-light)}
+.card:focus-visible{outline:none;border-color:var(--teal)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.card:nth-child(1){animation-delay:0ms}
-.card:nth-child(2){animation-delay:45ms}
-.card:nth-child(3){animation-delay:90ms}
-.card:nth-child(4){animation-delay:135ms}
-.card:nth-child(5){animation-delay:180ms}
-
-.dep{font-family:var(--font-display);font-size:1.75rem;font-weight:800;letter-spacing:.5px;color:var(--teal-dark);line-height:1}
-.card.next .dep{color:var(--teal)}
-/* The time's column fits the time, so it never runs into the text beside it.
-   Phones make room for that with a slightly smaller time and side padding, so the
-   text column stays as wide as it was; wider screens get more air between the two. */
-@media(max-width:720px){.card{padding:.8rem .65rem}.dep{font-size:1.5rem;letter-spacing:0}}
-@media(min-width:721px){.card{gap:1.1rem}}
-/* When these lines wrap, no word is left alone on the last one */
-.arr,.dir{text-wrap:balance}
-.meta{}
-.arr{font-size:.875rem;font-weight:500;color:var(--ink-light);margin-bottom:.1rem}
-.arr strong{color:var(--ink-mid);font-weight:800}
-.dir{font-size:.75rem;font-weight:500;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-light)}
-.next-lozenge{
-  display:inline-block;background:var(--teal);color:#fff;
-  font-size:.58rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
-  padding:.12rem .45rem;border-radius:20px;margin-bottom:.2rem;
+.card:nth-child(2){animation-delay:40ms}
+.card:nth-child(3){animation-delay:80ms}
+.card:nth-child(4){animation-delay:120ms}
+.card:nth-child(5){animation-delay:160ms}
+.trip{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.45rem;row-gap:.1rem;min-width:0}
+.trip-t{font-family:var(--font-display);font-size:1.45rem;font-weight:800;line-height:1.15;color:var(--ink);white-space:nowrap}
+.trip-d{font-size:1rem;font-weight:500;color:var(--ink-light);white-space:nowrap}
+.rel{font-size:1.05rem;font-weight:600;line-height:1.6rem;color:var(--ink-mid);white-space:nowrap;text-align:right}
+.rel.now{color:var(--green)}
+.rel.soon{color:var(--accent)}
+@media(max-width:380px){.trip-t{font-size:1.3rem}.rel,.trip-d{font-size:.95rem}}
+.badge{
+  grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:.4rem;
+  padding:.28rem .65rem .28rem .45rem;border-radius:4px;
+  background:var(--line);color:#1a0d02;font-size:.9rem;font-weight:700;line-height:1.2;
 }
-.wait{text-align:right}
-.wait-num{font-family:var(--font-display);font-size:1.1rem;font-weight:700;letter-spacing:.5px;line-height:1}
-.wait-lbl{font-size:.58rem;font-weight:500;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-light);display:block;margin-top:2px}
-.wait-num.now{color:var(--green)}
-.wait-num.soon{color:var(--accent)}
-.wait-num.ok{color:var(--ink-mid)}
+.badge svg{flex-shrink:0}
 
-.no-trains{padding:1rem;background:#fff4f0;border-radius:8px;border:1.5px solid #fcc9b5;color:var(--accent);font-size:.83rem;font-weight:500;text-align:center}
+/* The line between trains already due and the ones still to come */
+.now-line{display:flex;align-items:center;gap:.6rem;color:var(--teal);font-size:.9rem;font-weight:700;margin:.1rem 0}
+.now-line::before,.now-line::after{content:'';flex:1;height:2px;background:var(--teal);border-radius:1px}
+.now-line span{border:2px solid var(--teal);border-radius:4px;padding:.05rem .8rem}
+
+.no-trains{padding:1rem;background:#2a1a12;border-radius:8px;border:1.5px solid #5a3420;color:var(--accent);font-size:.85rem;font-weight:500;text-align:center}
 
 /* DELAY REPORTS */
 .cards.quiet .card{animation:none}
-.card.past{background:var(--white);border-style:dashed}
-.card.past .dep{color:var(--ink-light)}
-.card.past .meta{grid-column:2/-1}
-.past-lozenge{
-  display:inline-block;background:#fff7e6;color:#7a5200;
-  font-size:.58rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
-  padding:.12rem .45rem;border-radius:20px;margin-bottom:.2rem;
-}
+.card.past{background:transparent;border:1.5px dashed var(--rule)}
+.card.past .trip-t{color:var(--ink-mid)}
+.card.past .rel{color:var(--ink-light)}
+.card.past .badge{background:var(--field);color:var(--ink-mid)}
 .delay-note{
   grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.6rem;
-  padding:.5rem .65rem;border-radius:4px;border-left:3px solid var(--yellow);background:#fff7e6;
-  font-size:.8rem;font-weight:500;line-height:1.35;color:#7a5200;text-wrap:balance;
+  padding:.5rem .65rem;border-radius:4px;border-left:3px solid var(--yellow);background:var(--note-bg);
+  font-size:.82rem;font-weight:500;line-height:1.35;color:var(--note-ink);text-wrap:balance;
 }
+.delay-note strong{color:#fff}
 .report-btn{
   grid-column:1/-1;min-height:44px;padding:.6rem .9rem;
-  background:var(--white);color:var(--ink);
-  font-family:var(--font-body);font-size:.875rem;font-weight:700;
-  border:1.5px solid var(--yellow);border-radius:8px;cursor:pointer;
-  transition:background .15s;
+  background:transparent;color:var(--ink);
+  font-family:var(--font-body);font-size:.9rem;font-weight:700;
+  border:1.5px solid var(--yellow);border-radius:6px;cursor:pointer;transition:background .15s;
 }
-.report-btn:hover{background:#fff7e6}
+.report-btn:hover{background:var(--note-bg)}
 .report-ask{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.report-ask span{grid-column:1/-1;font-size:.875rem;font-weight:700;color:var(--ink)}
+.report-ask span{grid-column:1/-1;font-size:.9rem;font-weight:700;color:var(--ink)}
 .report-ask .report-btn{grid-column:auto}
-.delay-note.soft{background:var(--white);border-left-color:var(--rule);color:var(--ink-mid)}
+.delay-note.soft{background:var(--field);border-left-color:var(--ink-light);color:var(--ink-mid)}
 .report-btn:disabled,.report-undo:disabled{opacity:.5;cursor:default}
-.report-fail{grid-column:1/-1;font-size:.8rem;font-weight:500;color:var(--accent)}
-.report-btn:focus,.report-undo:focus{outline:none;box-shadow:0 0 0 3px rgba(224,149,0,.3)}
+.report-fail{grid-column:1/-1;font-size:.82rem;font-weight:500;color:var(--accent)}
+.report-btn:focus-visible,.report-undo:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(240,180,60,.45)}
 .report-undo{
   flex:none;min-height:44px;padding:0 .3rem;background:none;border:none;cursor:pointer;
-  font-family:var(--font-body);font-size:.8rem;font-weight:700;color:#7a5200;text-decoration:underline;
+  font-family:var(--font-body);font-size:.82rem;font-weight:700;color:var(--note-ink);text-decoration:underline;
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* INFO */
-/* SHARE */
+/* SHARE: shown once there are trains on screen */
 #results:has(.results-empty) ~ .share{display:none}
 .share .footer-pill{padding:.6rem 1rem}
 
+/* INFO */
 .info-box{
   background:var(--teal-xlight);border:1px solid var(--teal-light);
-  border-radius:7px;padding:.65rem .85rem;
-  font-size:.73rem;color:var(--teal-dark);line-height:1.55;
+  border-radius:6px;padding:.65rem .85rem;
+  font-size:.75rem;color:var(--teal-dark);line-height:1.55;
 }
 .info-box strong{font-weight:600}
 
@@ -556,8 +364,8 @@ input[type="time"]{-webkit-appearance:none;appearance:none}
 
 /* FOOTER */
 footer{
-  background:#f8f8f8;
-  border-top:3px solid var(--teal);
+  background:#16181b;
+  border-top:1px solid var(--rule);
 }
 .footer-grid{
   display:grid;
@@ -577,11 +385,11 @@ footer{
   display:inline-block;
   padding:.35rem .85rem;
   border:1.5px solid var(--rule);
-  border-radius:20px;
+  border-radius:6px;
   font-size:.82rem;font-weight:500;
   color:var(--ink-mid);
   text-decoration:none;
-  background:var(--white);
+  background:var(--field);
   transition:all .15s;
 }
 .footer-pill:hover{border-color:var(--teal);color:var(--teal)}
@@ -590,7 +398,7 @@ footer{
   font-size:.78rem;color:var(--ink-light);line-height:1.55;
 }
 .footer-bottom{
-  border-top:1px solid #e8e8e8;
+  border-top:1px solid var(--rule);
   padding:.75rem 1.5rem;
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   gap:.4rem;
@@ -646,7 +454,7 @@ footer{
 /* ── DETAIL OVERLAY ── */
 .detail-overlay{
   position:fixed;inset:0;z-index:500;
-  background:rgba(11,31,46,.45);
+  background:rgba(0,0,0,.6);
   display:flex;align-items:stretch;justify-content:flex-end;
   animation:fadeOverlay .2s ease;
 }
@@ -665,7 +473,7 @@ footer{
 
 /* DETAIL HEADER */
 .detail-header{
-  background:var(--ink);
+  background:#0b0d0f;
   padding:.85rem 1.2rem;
   display:flex;align-items:center;gap:.8rem;
   border-bottom:3px solid var(--teal);
@@ -676,21 +484,20 @@ footer{
 }
 .detail-back{
   display:flex;align-items:center;gap:.3rem;
-  background:transparent;border:1.5px solid var(--rule);
+  background:transparent;border:1.5px solid var(--ink-light);
   border-radius:6px;padding:.35rem .7rem;
-  color:var(--white);font-family:var(--font-body);font-size:.75rem;font-weight:600;
+  color:var(--ink);font-family:var(--font-body);font-size:.75rem;font-weight:600;
   cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;
 }
-/* The bar is dark (--ink), so everything on it is light: white is 13.8:1 on it,
-   --rule 11.2:1 and --teal 5.8:1, all above WCAG 2 AA (4.5:1 text, 3:1 controls). */
-.detail-back:hover{background:var(--white);color:var(--ink)}
+/* The bar is near black, so everything on it is light (contrast in the commit message). */
+.detail-back:hover{background:var(--ink);color:#0b0d0f}
 .detail-back:focus{outline:none;box-shadow:0 0 0 3px var(--teal)}
 .detail-title-wrap{flex:1;min-width:0}
 .detail-title{
   font-family:var(--font-display);font-size:1rem;letter-spacing:1px;font-weight:800;
-  color:var(--white);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  color:var(--ink);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.detail-subtitle{font-size:.65rem;color:var(--rule);margin-top:2px;letter-spacing:.4px}
+.detail-subtitle{font-size:.65rem;color:var(--ink-mid);margin-top:2px;letter-spacing:.4px}
 
 /* VIEW TOGGLE */
 .view-toggle{
@@ -705,7 +512,7 @@ footer{
   font-family:var(--font-body);font-size:.72rem;font-weight:600;letter-spacing:.3px;
   cursor:pointer;transition:all .15s;white-space:nowrap;
 }
-.view-btn.active{background:var(--teal);color:#fff}
+.view-btn.active{background:var(--teal);color:var(--on-teal)}
 .view-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.3)}
 
 /* DETAIL BODY */
@@ -765,7 +572,7 @@ footer{
   padding:.1rem .4rem;border-radius:20px;margin-left:.4rem;
 }
 .tl-tag.o{background:var(--teal-xlight);color:var(--teal-dark)}
-.tl-tag.d{background:#fde5d8;color:var(--accent)}
+.tl-tag.d{background:#3a2216;color:var(--accent)}
 
 /* CANVAS MAP */
 #route-canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
@@ -818,174 +625,80 @@ footer{
 </header>
 
 
-<!-- DESKTOP SEARCH BAR (visible ≥721px) -->
-<div class="search-bar" role="search" aria-label="Buscar trenes">
-
-  <div class="sb-inner">
-  <!-- Row 1: Origen / Swap / Destino / Buscar -->
-  <div class="sb-row1">
-
-    <!-- Origen -->
-    <div class="sb-field">
-      <span class="sb-field-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="2"/>
-          <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/>
-        </svg>
-      </span>
-      <select id="orig-d" aria-label="Origen"><option value="" disabled hidden selected>Origen</option></select>
-    </div>
-
-    <!-- Swap -->
-    <button class="sb-swap" id="swap-d" aria-label="Intercambiar origen y destino">
-      <svg width="17" height="17" viewBox="0 0 17 17" fill="none">
-        <path d="M3 5h11M11 2l3 3-3 3M14 12H3M6 9l-3 3 3 3"
-              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
-    <!-- Destino -->
-    <div class="sb-field">
-      <span class="sb-field-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M10 2C7.24 2 5 4.24 5 7c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5z"
-                stroke="currentColor" stroke-width="1.8" fill="none"/>
-          <circle cx="10" cy="7" r="2" fill="currentColor"/>
-        </svg>
-      </span>
-      <select id="dest-d" aria-label="Destino"><option value="" disabled hidden selected>Destino</option></select>
-    </div>
-
-    <!-- Search button -->
-    <button class="sb-btn" id="go-d" aria-label="Buscar próximos trenes">Buscar</button>
-
-  </div>
-
-  <!-- Row 2: Day pills + time -->
-  <div class="sb-row2">
-    <span class="sb-row2-label">Día</span>
-    <div role="group" aria-label="Tipo de día" style="display:flex;gap:.4rem">
-      <button class="sb-pill" data-day="weekday">Lun a Vie</button>
-      <button class="sb-pill" data-day="saturday">Sábado</button>
-      <button class="sb-pill" data-day="sunday">Dom / Fer</button>
-    </div>
-    <div class="sb-divider" aria-hidden="true"></div>
-    <span class="sb-row2-label">Hora de salida</span>
-    <div class="sb-time-wrap">
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-        <circle cx="7" cy="7" r="6" stroke="#9aabb5" stroke-width="1.5"/>
-        <path d="M7 4v3.5l2 2" stroke="#9aabb5" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-      <input type="time" id="ttime-d" step="60" aria-label="Hora de salida"/>
-    </div>
-  </div>
-  </div><!-- /sb-inner -->
-
-</div>
-
 <!-- LAYOUT -->
-<div class="layout" id="main">
+<main class="layout" id="main">
 
-  <!-- LEFT: CONTROLS + RESULTS -->
-  <aside class="left-col" aria-label="Planificador de viaje">
-
-    <!-- ROUTE -->
-    <div class="pane pane-route">
-      <div class="eyebrow">Recorrido</div>
-      <div class="route-stack">
-        <div class="field">
-          <span class="field-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="2"/>
-              <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/>
-            </svg>
-          </span>
-          <div class="field-inner">
-            <select id="orig" aria-label="Origen"><option value="" disabled hidden selected>Origen</option></select>
-          </div>
-        </div>
-        <div class="swap-row">
-          <div class="swap-rule"></div>
-          <button class="swap-btn" id="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">
-            <svg width="16" height="16" viewBox="0 0 17 17" fill="none">
-              <path d="M3 5h11M11 2l3 3-3 3M14 12H3M6 9l-3 3 3 3"
-                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <div class="swap-rule"></div>
-        </div>
-        <div class="field">
-          <span class="field-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-              <path d="M10 2C7.24 2 5 4.24 5 7c0 4.25 5 11 5 11s5-6.75 5-11c0-2.76-2.24-5-5-5z"
-                    stroke="currentColor" stroke-width="1.8" fill="none"/>
-              <circle cx="10" cy="7" r="2" fill="currentColor"/>
-            </svg>
-          </span>
-          <div class="field-inner">
-            <select id="dest" aria-label="Destino"><option value="" disabled hidden selected>Destino</option></select>
-          </div>
-        </div>
-      </div>
+  <!-- PLANNER -->
+  <section class="planner" role="search" aria-label="Buscar trenes">
+    <div class="route">
+      <label class="route-row">
+        <span class="route-lbl" aria-hidden="true">De</span>
+        <span class="route-bar o" aria-hidden="true"></span>
+        <select id="orig" aria-label="Origen" required><option value="" disabled hidden selected>Elegí estación</option></select>
+      </label>
+      <label class="route-row">
+        <span class="route-lbl" aria-hidden="true">A</span>
+        <span class="route-bar d" aria-hidden="true"></span>
+        <select id="dest" aria-label="Destino" required><option value="" disabled hidden selected>Elegí estación</option></select>
+      </label>
+      <button type="button" class="swap" id="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <path d="M7 18V4M3 8l4-4 4 4M15 4v14M11 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
 
-    <!-- TIME + DAY -->
-    <div class="pane pane-time">
-      <div class="eyebrow">Salida</div>
-
-      <!-- Day pills -->
-      <div class="pills" role="group" aria-label="Tipo de día" style="margin-bottom:.7rem">
-        <button class="pill" data-day="weekday" aria-pressed="false">Lun a Vie</button>
-        <button class="pill" data-day="saturday" aria-pressed="false">Sábado</button>
-        <button class="pill" data-day="sunday" aria-pressed="false">Dom / Fer</button>
-      </div>
-
-      <!-- Time input + Buscar -->
-      <div class="time-row" style="flex-direction:column;gap:.6rem">
-        <div class="field">
-          <span class="field-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+    <div class="when">
+      <button type="button" class="when-btn" id="when-btn" aria-expanded="false" aria-controls="when-panel">
+        Salir <strong id="when-label">ahora</strong>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="when-panel" id="when-panel" hidden>
+        <div class="pills" role="group" aria-label="Tipo de día">
+          <button type="button" class="pill" data-day="weekday" aria-pressed="false">Lun a Vie</button>
+          <button type="button" class="pill" data-day="saturday" aria-pressed="false">Sábado</button>
+          <button type="button" class="pill" data-day="sunday" aria-pressed="false">Dom / Fer</button>
+        </div>
+        <div class="when-row">
+          <label class="time-field">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
               <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
               <path d="M9 5v4.5l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
-          </span>
-          <div class="field-inner">
             <input type="time" id="ttime" step="60" aria-label="Hora de salida"/>
-          </div>
+          </label>
+          <button type="button" class="btn-now" id="now-btn">Ahora</button>
         </div>
-        <button class="btn" id="go" aria-label="Buscar próximos trenes" style="width:100%">BUSCAR</button>
       </div>
     </div>
+  </section>
 
-    <!-- RESULTS -->
-    <div class="pane" id="results" aria-live="polite" aria-label="Resultados">
-      <div class="results-empty">
-        <p>Elegí origen, destino y hora.</p>
-      </div>
+  <!-- RESULTS -->
+  <section class="pane" id="results" aria-live="polite" aria-label="Resultados">
+    <div class="results-empty">
+      <p>Elegí origen y destino.</p>
     </div>
-    <div id="report-live" class="sr-only" role="status"></div>
+  </section>
+  <div id="report-live" class="sr-only" role="status"></div>
 
-    <!-- SHARE: shown once there are results on screen -->
-    <div class="pane share">
-      <div class="eyebrow">Compartir</div>
-      <div class="footer-links">
-        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar">WhatsApp</a>
-        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar">X (Twitter)</a>
-      </div>
+  <!-- SHARE: shown once there are results on screen -->
+  <div class="pane share">
+    <div class="eyebrow">Compartir</div>
+    <div class="footer-links">
+      <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar">WhatsApp</a>
+      <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar">X (Twitter)</a>
     </div>
+  </div>
 
-    <!-- INFO -->
-    <div class="pane" style="margin-top:auto">
-      <div class="info-box" role="note">
-        Horarios vigentes desde el <strong>2 de marzo 2026</strong>.<br>
-        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" style="color:inherit">metrovias.com.ar</a></strong> · <strong>0800-555-1616</strong>
-      </div>
+  <!-- INFO -->
+  <div class="pane">
+    <div class="info-box" role="note">
+      Horarios vigentes desde el <strong>2 de marzo 2026</strong>.<br>
+      Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" style="color:inherit">metrovias.com.ar</a></strong> · <strong>0800-555-1616</strong>
     </div>
+  </div>
 
-  </aside>
-
-
-</div>
+</main>
 
 <!-- ── DETAIL OVERLAY ── -->
 <div id="detail-overlay" class="detail-overlay" aria-modal="true" role="dialog" aria-label="Detalle del servicio" hidden>
@@ -1027,6 +740,7 @@ footer{
 </div>
 
 
+<footer>
   <div class="footer-grid">
     <!-- Links útiles -->
     <div>
@@ -1192,13 +906,14 @@ const fmM = n => { n=((n%1440)+1440)%1440; return `${String(Math.floor(n/60)).pa
 const nowStr = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 const realDay = () => { const d=new Date(); const wd=d.getDay(); if(isHoliday(d)) return 'holiday'; return wd===0?'sunday':wd===6?'saturday':'weekday'; };
 
-function waitBadge(diff){
-  if(diff<=1) return {t:'Ahora',c:'now'};
-  if(diff<8)  return {t:`${diff} min`,c:'soon'};
-  if(diff<60) return {t:`${diff} min`,c:'ok'};
-  const h=Math.floor(diff/60),m=diff%60;
-  return {t:m?`${h}h ${m}m`:`${h}h`,c:'ok'};
+// How long until a train leaves, as shown on the right of its card
+function relLabel(diff){
+  if(diff<=1) return {t:'ahora',c:'now'};
+  if(diff<60) return {t:`en ${diff} min`,c:diff<8?'soon':''};
+  // An hour or more away it rounds to hours, as MTA does: the exact time is on the left
+  return {t:`en ${Math.round(diff/60)} h`,c:''};
 }
+const TRAIN_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="1.5" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 7h10" stroke="currentColor" stroke-width="1.6"/><circle cx="5.8" cy="9.3" r=".9" fill="currentColor"/><circle cx="10.2" cy="9.3" r=".9" fill="currentColor"/><path d="M5.5 11.5 4 14.5M10.5 11.5l1.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
 // ── DELAY REPORTS ─────────────────────────────────────────────────────────────
 const REPORTS_ON      = true; // one switch to turn the feature off
@@ -1450,7 +1165,7 @@ function doSearch(quiet){
   }
 
   if(o===null||d===null){
-    panel.innerHTML='<div class="results-empty"><p>Seleccioná origen y destino.</p></div>';
+    panel.innerHTML='<div class="results-empty"><p>Elegí origen y destino.</p></div>';
     return;
   }
   if(o===d){
@@ -1498,20 +1213,19 @@ function doSearch(quiet){
     return;
   }
 
-  const dir=toLacroze?'→ Federico Lacroze':'→ General Lemos';
+  const term=toLacroze?'Federico Lacroze':'General Lemos';
+  const badge=`<div class="badge" aria-hidden="true">${TRAIN_ICON}${term}</div>`;
+  const trip=t=>`<div class="trip" aria-hidden="true"><span class="trip-t">${fmM(t.depO)} - ${fmM(t.arrD)}</span><span class="trip-d">(${t.dur} min)</span></div>`;
   const showWait = S.isNow;
 
   const pastHtml=past.map(t=>{
     const late=now-t.depO;
-    return `<div class="card past" role="listitem" tabindex="0" style="cursor:pointer"
-      aria-label="Tren de las ${fmM(t.depO)} desde ${ST[o]}. Debía salir hace ${late} min. Hacé clic para ver detalle."
+    return `<div class="card past" role="listitem" tabindex="0"
+      aria-label="Tren de las ${fmM(t.depO)} desde ${ST[o]} hacia ${term}. Debía salir hace ${late} min. Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
-      <div class="dep" aria-hidden="true">${fmM(t.depO)}</div>
-      <div class="meta">
-        <div class="past-lozenge" aria-hidden="true">Debía salir hace ${late} min</div>
-        <div class="arr">Llega <strong>${fmM(t.arrD)}</strong> a ${ST[d]}</div>
-        <div class="dir">${dir} · ${t.dur} min</div>
-      </div>
+      ${trip(t)}
+      <div class="rel" aria-hidden="true">hace ${late} min</div>
+      ${badge}
       ${delayNote(t, o, toLacroze) || behind(t)}
       ${reportAsk(t, o, toLacroze, late)}
       ${reportFailed && reportFailed.train===t.key ? `<div class="report-fail">${reportFailed.msg}</div>` : ''}
@@ -1520,32 +1234,22 @@ function doSearch(quiet){
 
   const html=trains.map((t,i)=>{
     const isN=i===0;
-    const w=showWait ? waitBadge(t.depO-now) : null;
-    return `<div class="card${isN?' next':''}" role="listitem" tabindex="0" style="cursor:pointer"
-      aria-label="${isN?'Próximo tren. ':''}Sale a las ${fmM(t.depO)} de ${ST[o]}, llega ${fmM(t.arrD)} a ${ST[d]}. Hacé clic para ver detalle."
+    const w=showWait ? relLabel(t.depO-now) : null;
+    return `<div class="card${isN?' next':''}" role="listitem" tabindex="0"
+      aria-label="${isN?'Próximo tren. ':''}Sale a las ${fmM(t.depO)} de ${ST[o]}, llega ${fmM(t.arrD)} a ${ST[d]}, hacia ${term}.${w?' Sale '+w.t+'.':''} Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
-      <div class="dep" aria-hidden="true">${fmM(t.depO)}</div>
-      <div class="meta">
-        ${isN?'<div class="next-lozenge" aria-hidden="true">Próximo</div>':''}
-        <div class="arr">Llega <strong>${fmM(t.arrD)}</strong> a ${ST[d]}</div>
-        <div class="dir">${dir} · ${t.dur} min</div>
-      </div>
-      ${showWait ? `<div class="wait">
-        <div class="wait-num ${w.c}" aria-label="Tiempo de espera: ${w.t}">${w.t}</div>
-        <small class="wait-lbl">espera</small>
-      </div>` : '<div></div>'}
+      ${trip(t)}
+      ${w ? `<div class="rel ${w.c}" aria-hidden="true">${w.t}</div>` : '<div></div>'}
+      ${badge}
       ${live ? (delayNote(t, o, toLacroze) || behind(t)) : ''}
     </div>`;
   }).join('');
 
+  const nowLine = past.length ? '<div class="now-line" aria-hidden="true"><span>ahora</span></div>' : '';
   panel.innerHTML=`
-    <div class="results-top">
-      <div class="results-heading">PRÓXIMOS TRENES</div>
-      <div class="results-route">${ST[o]} → ${ST[d]}</div>
-    </div>
-    <p style="font-size:.68rem;color:var(--ink-light);padding:.1rem .2rem .4rem;margin:0">* Los horarios pueden tener diferencias de +/− 3 minutos.</p>
-    <div class="cards${quiet?' quiet':''}" role="list">${pastHtml}${html}</div>
-    ${trains.length?'':`<div class="no-trains" style="margin-top:.45rem">${noMore}</div>`}`;
+    <p class="results-note">Los horarios pueden variar +/- 3 minutos.</p>
+    <div class="cards${quiet?' quiet':''}" role="list">${pastHtml}${nowLine}${html}</div>
+    ${trains.length?'':`<div class="no-trains" style="margin-top:.6rem">${noMore}</div>`}`;
 
   // Report buttons sit inside a card: keep their taps from opening the detail
   panel.querySelectorAll('[data-report],[data-undo]').forEach(btn=>{
@@ -2080,12 +1784,16 @@ function setupCanvasInteraction(){
 
 
 
-function resetToNow(){
-  const auto = realDay();
-  S.day  = auto;
-  S.isNow = true;
-  document.getElementById('ttime').value = nowStr();
-  const pillDay = (auto === 'holiday') ? 'sunday' : auto;
+const DAY_LBL = {weekday:'Lun a Vie', saturday:'Sábado', sunday:'Dom / Fer', holiday:'Dom / Fer'};
+
+// "Salir ahora", or the hour and day picked by hand
+function updateWhen(){
+  document.getElementById('when-label').textContent =
+    S.isNow ? 'ahora' : `${document.getElementById('ttime').value||nowStr()} · ${DAY_LBL[S.day]}`;
+}
+
+function setPills(day){
+  const pillDay = day==='holiday' ? 'sunday' : day;
   document.querySelectorAll('.pill').forEach(b=>{
     const on = b.dataset.day === pillDay;
     b.classList.toggle('on', on);
@@ -2093,21 +1801,15 @@ function resetToNow(){
   });
 }
 
-// ── DESKTOP SEARCH BAR ────────────────────────────────────────────────────────
-function populateDesktopSelects(){
-  const od=document.getElementById('orig-d'), dd=document.getElementById('dest-d');
-  if(!od||!dd) return;
-  for(let i=ST.length-1;i>=0;i--){ od.add(new Option(ST[i],i)); dd.add(new Option(ST[i],i)); }
+function resetToNow(){
+  S.day  = realDay();
+  S.isNow = true;
+  document.getElementById('ttime').value = nowStr();
+  setPills(S.day);
+  updateWhen();
 }
 
-function syncDesktopFromState(){
-  const od=document.getElementById('orig-d'), dd=document.getElementById('dest-d'), td=document.getElementById('ttime-d');
-  if(od) od.value=S.orig===null?'':S.orig;
-  if(dd) dd.value=S.dest===null?'':S.dest;
-  if(td) td.value=document.getElementById('ttime').value;
-  const pillDay=S.day==='holiday'?'sunday':S.day;
-  document.querySelectorAll('.sb-pill').forEach(b=>b.classList.toggle('on',b.dataset.day===pillDay));
-}
+const search = () => { if(S.orig !== null && S.dest !== null) doSearch(); };
 
 document.addEventListener('DOMContentLoaded',()=>{
   populateSelects();
@@ -2120,36 +1822,52 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState === 'visible'){
       resetToNow();
-      if(S.orig !== null && S.dest !== null) doSearch();
+      search();
     }
   });
 
-  // Day pills — manual selection, hide wait times
-  document.querySelectorAll('.pill').forEach(b=>{
-    b.addEventListener('click',()=>{
-      S.day = b.dataset.day;
-      S.isNow = false;
-      document.querySelectorAll('.pill').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
-      if(S.orig !== null && S.dest !== null) doSearch();
-    });
-    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}});
-  });
-
-  // Selects
+  // Stations: the list fills in as soon as both are set
   document.getElementById('orig').addEventListener('change', syncFromSelects);
   document.getElementById('dest').addEventListener('change', syncFromSelects);
-
-  // Swap
   document.getElementById('swap').addEventListener('click',()=>{
     const os=document.getElementById('orig'), ds=document.getElementById('dest');
     [os.value, ds.value] = [ds.value, os.value];
     syncFromSelects();
   });
 
-  // Time input — manual change, hide wait times
+  // "Salir ahora" opens the day and the hour
+  const whenBtn=document.getElementById('when-btn'), whenPanel=document.getElementById('when-panel');
+  whenBtn.addEventListener('click',()=>{
+    const open = whenPanel.hidden;
+    whenPanel.hidden = !open;
+    whenBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  // Day picked by hand: no waits, no reports
+  document.querySelectorAll('.pill').forEach(b=>{
+    b.addEventListener('click',()=>{
+      S.day = b.dataset.day;
+      S.isNow = false;
+      setPills(S.day);
+      updateWhen();
+      search();
+    });
+  });
+
+  // Hour picked by hand: the same
   document.getElementById('ttime').addEventListener('change',()=>{
     S.isNow = false;
-    if(S.orig !== null && S.dest !== null) doSearch();
+    updateWhen();
+    search();
+  });
+
+  // Back to today and now, and close the panel
+  document.getElementById('now-btn').addEventListener('click',()=>{
+    resetToNow();
+    whenPanel.hidden = true;
+    whenBtn.setAttribute('aria-expanded','false');
+    whenBtn.focus();
+    search();
   });
 
   // Detail overlay controls
@@ -2158,74 +1876,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(e.target===document.getElementById('detail-overlay')) closeDetail();
   });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
-  // diagram toggle removed
-  // document.getElementById('vbtn-map').addEventListener('click',()=>switchView('map'));
-  // setupCanvasInteraction(); // MAP HIDDEN
-
-  // Search button (mobile)
-  document.getElementById('go').addEventListener('click', doSearch);
 
   // Count taps on the share links
   document.querySelectorAll('[data-share]').forEach(a=>{
     a.addEventListener('click',()=>{ if(typeof gtag==='function') gtag('event','share',{method:a.dataset.share}); });
   });
-
-  // ── Desktop search bar ────────────────────────────────────────────────────
-  populateDesktopSelects();
-  syncDesktopFromState();
-
-  // Desktop selects sync to S and mobile
-  document.getElementById('orig-d').addEventListener('change', ()=>{
-    const v=document.getElementById('orig-d').value;
-    S.orig=v===''?null:parseInt(v);
-    document.getElementById('orig').value=v;
-    if(S.orig!==null&&S.dest!==null) doSearch();
-  });
-  document.getElementById('dest-d').addEventListener('change', ()=>{
-    const v=document.getElementById('dest-d').value;
-    S.dest=v===''?null:parseInt(v);
-    document.getElementById('dest').value=v;
-    if(S.orig!==null&&S.dest!==null) doSearch();
-  });
-
-  // Desktop swap
-  document.getElementById('swap-d').addEventListener('click',()=>{
-    const od=document.getElementById('orig-d'), dd=document.getElementById('dest-d');
-    [od.value,dd.value]=[dd.value,od.value];
-    S.orig=od.value===''?null:parseInt(od.value);
-    S.dest=dd.value===''?null:parseInt(dd.value);
-    document.getElementById('orig').value=od.value;
-    document.getElementById('dest').value=dd.value;
-    if(S.orig!==null&&S.dest!==null) doSearch();
-  });
-
-  // Desktop time input
-  document.getElementById('ttime-d').addEventListener('change',()=>{
-    S.isNow=false;
-    document.getElementById('ttime').value=document.getElementById('ttime-d').value;
-    if(S.orig!==null&&S.dest!==null) doSearch();
-  });
-
-  // Desktop day pills
-  document.querySelectorAll('.sb-pill').forEach(b=>{
-    b.addEventListener('click',()=>{
-      S.day=b.dataset.day; S.isNow=false;
-      document.querySelectorAll('.sb-pill').forEach(x=>x.classList.toggle('on',x===b));
-      document.querySelectorAll('.pill').forEach(x=>{
-        const on=x.dataset.day===b.dataset.day;
-        x.classList.toggle('on',on);
-        x.setAttribute('aria-pressed',String(on));
-      });
-      if(S.orig!==null&&S.dest!==null) doSearch();
-    });
-  });
-
-  // Desktop search button
-  document.getElementById('go-d').addEventListener('click', doSearch);
-
-  // Keep desktop in sync when resetToNow fires
-  const _origReset=resetToNow;
-  resetToNow=function(){_origReset();syncDesktopFromState();};
 
   // Delay reports: load them, then keep the live list current
   if(REPORTS_ON){
