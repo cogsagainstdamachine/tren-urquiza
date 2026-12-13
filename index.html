@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="UTF-8"/>
 <script>
@@ -30,6 +30,8 @@
 <!-- End Google Tag Manager -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cline x1='0' y1='16' x2='32' y2='16' stroke='%23e07820' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%23e07820' stroke-width='3'/%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!-- The page stays in Spanish: browsers do not offer to translate it -->
+  <meta name="google" content="notranslate"/>
 <title>Tren Urquiza Horarios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -69,7 +71,9 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .topbar{
   background:var(--white);color:var(--ink);
   display:flex;align-items:center;justify-content:space-between;
-  padding:.75rem 1.25rem;gap:1rem;
+  /* Side padding follows .layout, so the site name starts where the planner does
+     and the clock ends where the trains do, at every width */
+  padding:.75rem max(1rem, calc((100% - 640px) / 2 + 1rem));gap:1rem;
   border-bottom:1px solid var(--rule);
 }
 .topbar-left{display:flex;align-items:center;gap:.85rem;min-width:0}
@@ -84,7 +88,13 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 /* ── LAYOUT: one column on phones; from 900px the planner sits left and the
    trains right, in a centred block that never stretches across the screen ── */
 .layout{max-width:640px;margin:0 auto;padding:1rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
-@media(min-width:721px){.layout{padding:1.75rem 1.5rem 2rem}}
+@media(min-width:721px){
+  .layout{padding:1.75rem 1.5rem 2rem}
+  .topbar{padding-left:max(1.5rem, calc((100% - 640px) / 2 + 1.5rem));padding-right:max(1.5rem, calc((100% - 640px) / 2 + 1.5rem))}
+}
+@media(min-width:900px){
+  .topbar{padding-left:max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem));padding-right:max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem))}
+}
 @media(min-width:900px){
   .layout{
     max-width:1040px;display:grid;grid-template-columns:400px minmax(0,1fr);
@@ -142,7 +152,8 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
   width:100%;min-height:46px;padding:.3rem .2rem;
   background:none;border:none;cursor:pointer;text-align:left;font-family:var(--font-body);
 }
-.when-now{font-size:1.2rem;font-weight:700;color:var(--ink-light);white-space:nowrap}
+.when-now{font-size:1.2rem;font-weight:700;color:var(--ink-light)}
+.when-now .nw{white-space:nowrap}
 .when-now #when-label{color:var(--teal)}
 .when-change{
   margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.4rem;
@@ -154,9 +165,9 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .when-panel{display:flex;flex-direction:column;gap:.6rem;padding:.4rem 0 .2rem}
 .when-panel[hidden]{display:none}
 
-.pills{display:flex;gap:.4rem}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
 .pill{
-  flex:1;min-height:44px;padding:.5rem .3rem;text-align:center;
+  flex:1 1 auto;min-height:44px;padding:.5rem .75rem;text-align:center;white-space:nowrap;
   border:1.5px solid var(--rule);border-radius:6px;background:var(--field);
   font-family:var(--font-body);font-size:.85rem;font-weight:600;color:var(--ink-mid);
   cursor:pointer;transition:all .15s;user-select:none;
@@ -174,7 +185,6 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
   flex:1;min-width:0;border:none;background:transparent;outline:none;padding:0;
   font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
 }
-input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
 .btn-now{
   flex:none;min-height:46px;padding:0 1.1rem;border-radius:6px;cursor:pointer;
   background:transparent;border:1.5px solid var(--teal);color:var(--teal);
@@ -633,12 +643,12 @@ footer{
     <h2 class="planner-title" id="planner-title">Planificá tu viaje</h2>
     <div class="route">
       <label class="route-row">
-        <span class="route-lbl" aria-hidden="true">De</span>
+        <span class="route-lbl" aria-hidden="true">Desde</span>
         <span class="route-bar o" aria-hidden="true"></span>
         <select id="orig" aria-label="Origen" required><option value="" disabled hidden selected>Elegí estación</option></select>
       </label>
       <label class="route-row">
-        <span class="route-lbl" aria-hidden="true">A</span>
+        <span class="route-lbl" aria-hidden="true">Hasta</span>
         <span class="route-bar d" aria-hidden="true"></span>
         <select id="dest" aria-label="Destino" required><option value="" disabled hidden selected>Elegí estación</option></select>
       </label>
@@ -658,9 +668,9 @@ footer{
       </button>
       <div class="when-panel" id="when-panel" hidden>
         <div class="pills" role="group" aria-label="Tipo de día">
-          <button type="button" class="pill" data-day="weekday" aria-pressed="false">Lun a Vie</button>
+          <button type="button" class="pill" data-day="weekday" aria-pressed="false">Lunes a viernes</button>
           <button type="button" class="pill" data-day="saturday" aria-pressed="false">Sábado</button>
-          <button type="button" class="pill" data-day="sunday" aria-pressed="false">Dom / Fer</button>
+          <button type="button" class="pill" data-day="sunday" aria-pressed="false">Domingo y feriado</button>
         </div>
         <div class="when-row">
           <label class="time-field">
@@ -1787,12 +1797,12 @@ function setupCanvasInteraction(){
 
 
 
-const DAY_LBL = {weekday:'Lun a Vie', saturday:'Sábado', sunday:'Dom / Fer', holiday:'Dom / Fer'};
+const DAY_LBL = {weekday:'Lunes a viernes', saturday:'Sábado', sunday:'Domingo y feriado', holiday:'Domingo y feriado'};
 
 // "Salir ahora", or the hour and day picked by hand
 function updateWhen(){
-  document.getElementById('when-label').textContent =
-    S.isNow ? 'ahora' : `${document.getElementById('ttime').value||nowStr()} · ${DAY_LBL[S.day]}`;
+  document.getElementById('when-label').innerHTML =
+    S.isNow ? 'ahora' : `<span class="nw">${document.getElementById('ttime').value||nowStr()} ·</span> <span class="nw">${DAY_LBL[S.day]}</span>`;
 }
 
 function setPills(day){
