@@ -114,7 +114,9 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
   transition:border-color .15s;
 }
 .route-row:focus-within{border-color:var(--teal)}
-.route-lbl{width:1.5rem;flex-shrink:0;font-size:1.05rem;font-weight:700;color:var(--ink-light)}
+/* At least as wide as "De", and wider when the word is (a browser translating
+   the page turns it into "From"), so it never runs into the bar */
+.route-lbl{min-width:1.5rem;flex-shrink:0;white-space:nowrap;font-size:1.05rem;font-weight:700;color:var(--ink-light)}
 .route-bar{width:5px;height:20px;border-radius:2px;flex-shrink:0}
 .route-bar.o{background:var(--teal)}
 .route-bar.d{background:var(--accent)}
