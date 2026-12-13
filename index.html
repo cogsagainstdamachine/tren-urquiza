@@ -89,9 +89,18 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .clock{font-family:var(--font-display);font-size:1.2rem;letter-spacing:3px;font-weight:700;color:var(--teal);line-height:1}
 .dateline{font-size:.62rem;color:var(--ink-light);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
 
-/* ── LAYOUT: one column at every width ── */
+/* ── LAYOUT: one column on phones; from 900px the planner sits left and the
+   trains right, in a centred block that never stretches across the screen ── */
 .layout{max-width:640px;margin:0 auto;padding:1rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
 @media(min-width:721px){.layout{padding:1.75rem 1.5rem 2rem}}
+@media(min-width:900px){
+  .layout{
+    max-width:1040px;display:grid;grid-template-columns:400px minmax(0,1fr);
+    column-gap:2rem;row-gap:1rem;align-items:start;
+  }
+  .planner{grid-column:1;grid-row:1 / span 3;position:sticky;top:1.25rem}
+  .layout > .pane{grid-column:2}
+}
 .pane{min-width:0}
 
 .eyebrow{
@@ -100,77 +109,85 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 }
 .eyebrow::before{content:'';width:14px;height:2px;background:var(--teal);border-radius:2px;display:block}
 
-/* ── PLANNER: De / A, swap, "Salir ahora" ── */
-.planner{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:.75rem}
-.route{position:relative;display:flex;flex-direction:column;gap:.5rem;padding-right:3.6rem}
+/* ── PLANNER: after MTA's "Plan a Trip" panel, in the site's teal ──
+   White on the panel is 8:1, on the fields 5.8:1, the soft text on the fields 4.7:1. */
+.planner{
+  --pl:#0d5c57;              /* panel */
+  --pl-field:#25706b;        /* fields on it */
+  --pl-rule:rgba(255,255,255,.4);
+  --pl-soft:#d5ebe9;         /* placeholder and the clock icon */
+  background:var(--pl);color:#fff;border-radius:4px;padding:0 1rem 1rem;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.planner-title{
+  margin:0 -1rem 1rem;padding:1rem 1rem .85rem;border-bottom:3px solid #fff;
+  font-family:var(--font-display);font-size:1.5rem;font-weight:800;line-height:1.2;color:#fff;
+}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.4rem;row-gap:.6rem;align-items:center}
 .route-row{
-  display:flex;align-items:center;gap:.6rem;min-height:54px;padding:0 .85rem;
-  background:var(--field);border-radius:6px;border:2px solid transparent;cursor:pointer;
+  grid-column:1;display:flex;align-items:center;gap:.6rem;min-height:52px;padding:0 .9rem;
+  background:var(--pl-field);border-radius:2px;border:2px solid transparent;cursor:pointer;
   transition:border-color .15s;
 }
-.route-row:focus-within{border-color:var(--teal)}
-.route-lbl{width:1.5rem;flex-shrink:0;font-size:1.05rem;font-weight:700;color:var(--ink-light)}
-.route-bar{width:6px;height:26px;border-radius:2px;flex-shrink:0}
-.route-bar.o{background:var(--teal)}
-.route-bar.d{background:var(--accent)}
+.route-row:focus-within{border-color:#fff}
+.route-lbl{width:1.9rem;flex-shrink:0;font-size:1.1rem;font-weight:700;color:#fff}
 .route-row select{
   flex:1;min-width:0;padding:.85rem 0;border:none;background:transparent;outline:none;
-  font-family:var(--font-body);font-size:1.05rem;font-weight:700;color:var(--ink);
+  font-family:var(--font-body);font-size:1rem;font-weight:600;color:#fff;
   appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;
 }
-.route-row select:invalid{color:var(--ink-light);font-weight:500}
+.route-row select:invalid{color:var(--pl-soft);font-weight:500}
 .route-row select option{background:var(--white);color:var(--ink);font-weight:500}
 .swap{
-  position:absolute;right:0;top:50%;transform:translateY(-50%);
-  width:48px;height:48px;border-radius:50%;
+  grid-column:2;grid-row:1 / span 2;width:44px;height:56px;
   display:flex;align-items:center;justify-content:center;
-  background:var(--field);border:2px solid var(--rule);color:var(--teal);cursor:pointer;
-  transition:border-color .15s,background .15s;
+  background:none;border:none;border-radius:4px;color:#fff;cursor:pointer;transition:background .15s;
 }
-.swap:hover{border-color:var(--teal)}
-.swap:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
+.swap:hover{background:rgba(255,255,255,.12)}
+.swap:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
-.when{margin-top:.6rem;padding-top:.3rem;border-top:1px solid var(--rule)}
+.when{margin-top:.75rem}
 .when-btn{
-  display:flex;align-items:center;gap:.4rem;width:100%;min-height:46px;padding:0 .2rem;
-  background:none;border:none;cursor:pointer;text-align:left;
-  font-family:var(--font-body);font-size:1.2rem;font-weight:700;color:var(--ink-light);
+  display:flex;align-items:center;flex-wrap:wrap;column-gap:1rem;row-gap:.2rem;
+  width:100%;min-height:52px;padding:.4rem 0;
+  background:none;border:none;cursor:pointer;text-align:left;font-family:var(--font-body);color:#fff;
 }
-.when-btn strong{color:var(--teal);font-weight:700}
-.when-btn svg{margin-left:auto;color:var(--ink-light);transition:transform .2s}
-.when-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.when-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal);border-radius:6px}
-.when-panel{display:flex;flex-direction:column;gap:.6rem;padding:.4rem 0 .2rem}
+.when-now{font-size:1.1rem;font-weight:700;white-space:nowrap}
+.when-change{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.5rem;font-size:1.05rem;font-weight:500}
+.when-change svg{transition:transform .2s}
+.when-btn[aria-expanded="true"] .when-change svg{transform:rotate(180deg)}
+.when-btn:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:2px}
+.when-panel{display:flex;flex-direction:column;gap:.6rem;padding-top:.9rem;margin-top:.2rem;border-top:1px solid var(--pl-rule)}
 .when-panel[hidden]{display:none}
 
 .pills{display:flex;gap:.4rem}
 .pill{
   flex:1;min-height:44px;padding:.5rem .3rem;text-align:center;
-  border:1.5px solid var(--rule);border-radius:6px;background:var(--field);
-  font-family:var(--font-body);font-size:.85rem;font-weight:600;color:var(--ink-mid);
+  background:var(--pl-field);border:2px solid transparent;border-radius:2px;
+  font-family:var(--font-body);font-size:.85rem;font-weight:600;color:#fff;
   cursor:pointer;transition:all .15s;user-select:none;
 }
-.pill:hover{border-color:var(--teal)}
-.pill.on{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
-.pill:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,208,199,.45)}
+.pill:hover{border-color:#fff}
+.pill.on{background:#fff;border-color:#fff;color:var(--pl);font-weight:700}
+.pill:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .when-row{display:flex;gap:.5rem}
 .time-field{
   flex:1;display:flex;align-items:center;gap:.6rem;padding:0 .85rem;min-height:46px;
-  background:var(--field);border-radius:6px;border:2px solid transparent;color:var(--ink-light);
+  background:var(--pl-field);border-radius:2px;border:2px solid transparent;color:var(--pl-soft);
 }
-.time-field:focus-within{border-color:var(--teal)}
+.time-field:focus-within{border-color:#fff}
 .time-field input{
   flex:1;min-width:0;border:none;background:transparent;outline:none;padding:0;
-  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
+  font-family:var(--font-body);font-size:1rem;font-weight:700;color:#fff;
 }
 input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
 .btn-now{
-  flex:none;min-height:46px;padding:0 1.1rem;border-radius:6px;cursor:pointer;
-  background:transparent;border:1.5px solid var(--teal);color:var(--teal);
+  flex:none;min-height:46px;padding:0 1.1rem;border-radius:2px;cursor:pointer;
+  background:transparent;border:2px solid #fff;color:#fff;
   font-family:var(--font-body);font-size:.9rem;font-weight:700;transition:all .15s;
 }
-.btn-now:hover{background:var(--teal);color:var(--on-teal)}
-.btn-now:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,208,199,.45)}
+.btn-now:hover{background:#fff;color:var(--pl)}
+.btn-now:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ── RESULTS ── */
 .results-empty{text-align:center;padding:2rem 1rem;color:var(--ink-light);font-size:.9rem}
@@ -629,29 +646,30 @@ footer{
 <main class="layout" id="main">
 
   <!-- PLANNER -->
-  <section class="planner" role="search" aria-label="Buscar trenes">
+  <section class="planner" role="search" aria-labelledby="planner-title">
+    <h2 class="planner-title" id="planner-title">Planificá tu viaje</h2>
     <div class="route">
       <label class="route-row">
         <span class="route-lbl" aria-hidden="true">De</span>
-        <span class="route-bar o" aria-hidden="true"></span>
         <select id="orig" aria-label="Origen" required><option value="" disabled hidden selected>Elegí estación</option></select>
       </label>
       <label class="route-row">
         <span class="route-lbl" aria-hidden="true">A</span>
-        <span class="route-bar d" aria-hidden="true"></span>
         <select id="dest" aria-label="Destino" required><option value="" disabled hidden selected>Elegí estación</option></select>
       </label>
       <button type="button" class="swap" id="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-          <path d="M7 18V4M3 8l4-4 4 4M15 4v14M11 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="26" height="26" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <path d="M7 18V4M3 8l4-4 4 4M15 4v14M11 14l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
     </div>
 
     <div class="when">
       <button type="button" class="when-btn" id="when-btn" aria-expanded="false" aria-controls="when-panel">
-        Salir <strong id="when-label">ahora</strong>
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="when-now">Salir <span id="when-label">ahora</span></span>
+        <span class="when-change">Cambiar hora
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
       </button>
       <div class="when-panel" id="when-panel" hidden>
         <div class="pills" role="group" aria-label="Tipo de día">
