@@ -1836,6 +1836,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     syncFromSelects();
   });
 
+  // Opens on the whole line, Federico Lacroze to General Lemos, so trains show at once
+  document.getElementById('orig').value = String(ST.length-1);
+  document.getElementById('dest').value = '0';
+  syncFromSelects();
+
   // "Salir ahora" opens the day and the hour
   const whenBtn=document.getElementById('when-btn'), whenPanel=document.getElementById('when-panel');
   whenBtn.addEventListener('click',()=>{
