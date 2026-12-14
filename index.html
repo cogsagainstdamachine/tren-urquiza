@@ -48,7 +48,7 @@
   gtag('config', 'G-5D538X1KGQ');
 </script>
 <!-- End Google Tag Manager -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cline x1='0' y1='16' x2='32' y2='16' stroke='%23e07820' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%23e07820' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cline x1='16' y1='0' x2='16' y2='32' stroke='%23e07820' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%23e07820' stroke-width='3'/%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <!-- The page stays in Spanish: browsers do not offer to translate it -->
   <meta name="google" content="notranslate"/>
@@ -165,7 +165,7 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 /* ── TOP: the site's name and the trip picker in one band, the full width of
    the screen. Its inner block lines up with .layout at every width. ── */
 .top{background:var(--white);color:var(--ink);border-bottom:1px solid var(--rule)}
-.top-in{max-width:640px;margin:0 auto;padding:.85rem 1rem .5rem}
+.top-in{max-width:640px;margin:0 auto;padding:.85rem 10px .5rem}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
 .brand{min-width:0}
 .brand-name{font-family:var(--font-display);font-size:1.1rem;letter-spacing:3px;font-weight:800;text-transform:uppercase;line-height:1;color:var(--ink);white-space:nowrap}
@@ -177,18 +177,18 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 
 /* ── LAYOUT: one column on phones; from 900px the trains sit left and the
    tapped train's detail right, in a centred block ── */
-.layout{max-width:640px;margin:0 auto;padding:1rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
-.col{display:flex;flex-direction:column;gap:1rem;min-width:0}
+.layout{max-width:640px;margin:0 auto;padding:1rem 10px 1.5rem;display:flex;flex-direction:column;gap:1rem}
+.split,.col{display:flex;flex-direction:column;gap:1rem;min-width:0}
 @media(min-width:721px){
   .top-in{padding:1rem 1.5rem .6rem}
   .layout{padding:1.75rem 1.5rem 2rem}
 }
 @media(min-width:900px){
   .top-in{max-width:1040px;padding-bottom:1rem}
-  .layout{
-    max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) 420px;
-    column-gap:2rem;align-items:start;
-  }
+  .layout{max-width:1040px}
+  /* The panel stays in view while the list scrolls and stops where the list ends */
+  .split{display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:2rem;align-items:start}
+  .info-pane{width:calc(100% - 420px - 2rem)}
 }
 .pane{min-width:0}
 
@@ -293,7 +293,7 @@ html.locked{overflow:hidden}
 @media(min-width:721px){
   .picker{width:min(480px, calc(100vw - 2rem));height:min(680px, calc(100vh - 4rem));margin:auto;border:1px solid var(--rule);border-radius:8px}
 }
-.pk-head{flex:none;padding:.75rem 1rem .9rem;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:.8rem}
+.pk-head{flex:none;padding:.75rem 10px .9rem;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:.8rem}
 .pk-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
 .pk-back{
   justify-self:start;display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 1rem 0 .6rem;
@@ -314,7 +314,7 @@ html.locked{overflow:hidden}
 }
 .pk-search input::placeholder{color:var(--ink-light);font-weight:500}
 :root[data-theme="dark"] .pk-search input::-webkit-search-cancel-button{filter:invert(1)}
-.pk-body{flex:1;overflow-y:auto;padding:.5rem 1rem 2rem;overscroll-behavior:contain}
+.pk-body{flex:1;overflow-y:auto;padding:.5rem 10px 2rem;overscroll-behavior:contain}
 .pk-h{font-size:1.15rem;font-weight:800;margin:1.1rem 0 .6rem}
 .pk-list{background:var(--white);border-radius:8px;overflow:hidden}
 .pk-item{
@@ -541,7 +541,7 @@ html.locked{overflow:hidden}
 /* The footer's text lines up with the page above: same column width and side
    gutter as .layout, while its background and rules run edge to edge */
 footer{
-  --col:640px;--gut:1rem;
+  --col:640px;--gut:10px;
   --side:max(var(--gut), calc((100% - var(--col))/2 + var(--gut)));
   background:var(--footer);
   border-top:1px solid var(--rule);
@@ -706,7 +706,7 @@ footer{
 .sm-item[hidden]{display:none}
 .sm-item:hover{background:var(--field)}
 .sm-item:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--teal)}
-.d-sheet{position:relative;margin-top:-8px;background:var(--white);border-radius:8px 8px 0 0;padding:1.2rem 1rem 2rem}
+.d-sheet{position:relative;margin-top:-8px;background:var(--white);border-radius:8px 8px 0 0;padding:1.2rem 10px 2rem}
 .d-title{font-size:1.4rem;font-weight:800;line-height:1.25;color:var(--ink);text-wrap:balance}
 .d-title .nw{white-space:nowrap}
 .d-tbar{display:inline-block;width:6px;height:1.15em;border-radius:2px;background:var(--accent);vertical-align:-.17em;margin-right:.3rem}
@@ -747,7 +747,7 @@ footer{
 
 @media(min-width:900px){
   .detail{
-    position:sticky;top:1.25rem;inset:auto;z-index:auto;animation:none;
+    position:sticky;inset:auto;top:1.25rem;z-index:auto;animation:none;
     max-height:calc(100vh - 2.5rem);border-radius:8px;grid-column:2;
   }
   .d-map{height:200px}
@@ -774,6 +774,8 @@ footer{
 }
 .map-ctrl-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .map-ctrl-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.25)}
+/* Above phone width the picker and the train page keep 1rem sides (phones use 10px) */
+@media(min-width:721px){.pk-head,.pk-body,.d-sheet{padding-left:1rem;padding-right:1rem}}
 </style>
 </head>
 <body>
@@ -843,7 +845,7 @@ footer{
 
 <!-- LAYOUT -->
 <main class="layout" id="main">
-
+<div class="split">
   <div class="col">
     <!-- RESULTS -->
     <section class="pane" id="results" aria-live="polite" aria-label="Resultados">
@@ -853,14 +855,6 @@ footer{
     </section>
     <div id="report-live" class="sr-only" role="status"></div>
 
-    <!-- INFO -->
-    <div class="pane">
-      <div class="info-box" role="note">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2 18.6 17.2H1.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.6v4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.7" r="1.15" fill="currentColor"/></svg>
-        <div>Horarios vigentes desde el <strong class="nw">2 de marzo 2026</strong>.<br>
-        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener">metrovias.com.ar</a></strong> <span class="nw">o al <strong>0800-555-1616</strong></span></div>
-      </div>
-    </div>
   </div>
 
   <!-- ── TRAIN DETAIL: a page on phones, the right column on desktop ── -->
@@ -880,6 +874,17 @@ footer{
     </div>
     <div class="d-sheet" id="d-sheet"></div>
   </aside>
+</div>
+
+    <!-- INFO -->
+  <div class="pane info-pane">
+      <div class="info-box" role="note">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2 18.6 17.2H1.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.6v4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.7" r="1.15" fill="currentColor"/></svg>
+        <div>Horarios vigentes desde el <strong class="nw">14 de diciembre 2026</strong>. <span class="nw">Revisados el 14/12/2026.</span><br>
+        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener">metrovias.com.ar</a></strong> <span class="nw">o al <strong>0800-555-1616</strong></span></div>
+      </div>
+    </div>
+
 
 </main>
 
@@ -909,7 +914,7 @@ footer{
       <div class="footer-col-heading">Links útiles</div>
       <div class="footer-links">
         <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-pill">Metrovías</a>
-        <a href="https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf" target="_blank" rel="noopener" class="footer-pill">Horario Mural 2026</a>
+        <a href="https://metrovias.com.ar/wp-content/uploads/2026/12/Horarios-Urquiza-verano-2027-WEB.pdf" target="_blank" rel="noopener" class="footer-pill">Horarios Verano 2027</a>
       </div>
       <div class="footer-col-heading footer-share-h">Compartir</div>
       <div class="footer-links footer-share">
@@ -920,13 +925,13 @@ footer{
     <!-- Sobre el sitio -->
     <div class="footer-support-col">
       <div class="footer-col-heading">Sobre este sitio</div>
-      <p class="footer-disclaimer">Horarios del Tren Urquiza entre Federico Lacroze y General Lemos, de lunes a viernes, sábados, domingos y feriados, según el Horario Mural de Metrovías.</p>
+      <p class="footer-disclaimer">Horarios del Tren Urquiza entre Federico Lacroze y General Lemos, de lunes a viernes, sábados, domingos y feriados, según los horarios publicados por Metrovías.</p>
       <p class="footer-disclaimer">Proyecto independiente y no oficial, no afiliado a Metrovías ni al Gobierno de la Provincia de Buenos Aires. Los horarios pueden tener diferencias de +/- 3 minutos.</p>
     </div>
   </div>
   <div class="footer-stations">
     <h2 class="footer-col-heading">Estaciones del Tren Urquiza</h2>
-    <p class="footer-disclaimer"><span class="nw">General Lemos,</span> <span class="nw">Sargento Cabral,</span> <span class="nw">Campo de Mayo,</span> <span class="nw">Teniente Agneta,</span> <span class="nw">Capitán Lozano,</span> <span class="nw">Sargento Barruffaldi,</span> <span class="nw">Juan E. de la Salle,</span> <span class="nw">Ejército de los Andes,</span> <span class="nw">Rubén Darío,</span> <span class="nw">Jorge Newbery,</span> <span class="nw">Pedro Podestá,</span> <span class="nw">Martín Coronado,</span> <span class="nw">José M. Bosch,</span> <span class="nw">Tropezón,</span> <span class="nw">Lourdes,</span> <span class="nw">Fernández Moreno,</span> <span class="nw">Coronel Francisco Lynch,</span> <span class="nw">Antonio Devoto,</span> <span class="nw">El Libertador,</span> <span class="nw">Doctor Francisco Beiró,</span> <span class="nw">Pedro N. Arata,</span> <span class="nw">José Artigas,</span> <span class="nw">Federico Lacroze.</span></p>
+    <p class="footer-disclaimer"><span class="nw">General Lemos,</span> <span class="nw">Sargento Cabral,</span> <span class="nw">Campo de Mayo,</span> <span class="nw">Teniente Agneta,</span> <span class="nw">Capitán Lozano,</span> <span class="nw">Sargento Barruffaldi,</span> <span class="nw">Juan B. de La Salle,</span> <span class="nw">Ejército de los Andes,</span> <span class="nw">Rubén Darío,</span> <span class="nw">Jorge Newbery,</span> <span class="nw">Pablo Podestá,</span> <span class="nw">Martín Coronado,</span> <span class="nw">José M. Bosch,</span> <span class="nw">Tropezón,</span> <span class="nw">Lourdes,</span> <span class="nw">Fernández Moreno,</span> <span class="nw">Coronel Francisco Lynch,</span> <span class="nw">Antonio Devoto,</span> <span class="nw">El Libertador,</span> <span class="nw">Doctor Francisco Beiró,</span> <span class="nw">Pedro N. Arata,</span> <span class="nw">José Artigas,</span> <span class="nw">Federico Lacroze.</span></p>
   </div>
   <div class="theme-row">
     <div class="theme-pick" role="group" aria-label="Tema">
@@ -939,7 +944,7 @@ footer{
     </div>
   </div>
   <div class="footer-bottom">
-    <span>Basado en el <span class="nw"><a href="https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf" target="_blank" rel="noopener" class="footer-link">Horario Mural Invierno 2026</a> · <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-link">Metrovías</a></span></span>
+    <span>Basado en los <span class="nw"><a href="https://metrovias.com.ar/wp-content/uploads/2026/12/Horarios-Urquiza-verano-2027-WEB.pdf" target="_blank" rel="noopener" class="footer-link">Horarios Verano 2027</a> · <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-link">Metrovías</a></span></span>
     <span class="made-by"><span>Hecho por <a href="https://martin-pastor.com" target="_blank" rel="noopener" class="footer-link">Martin Pastor</a></span>
       <a href="https://cafecito.app/martin-pastor" target="_blank" rel="noopener" class="footer-pill">☕ Invitame un café</a></span>
   </div>
@@ -950,8 +955,8 @@ footer{
 
 const ST = [
   "General Lemos","Sargento Cabral","Campo de Mayo","Teniente Agneta",
-  "Capitán Lozano","Sgto. Barruffaldi","Juan E. de la Salle",
-  "Ejército de los Andes","Rubén Darío","Jorge Newbery","Pedro Podestá",
+  "Capitán Lozano","Sgto. Barruffaldi","Juan B. de La Salle",
+  "Ejército de los Andes","Rubén Darío","Jorge Newbery","Pablo Podestá",
   "Martín Coronado","José M. Bosch","Tropezón","Lourdes",
   "Fernández Moreno","Cnel. Fco. Lynch","Antonio Devoto","El Libertador",
   "Dr. Fco. Beiró","Pedro N. Arata","José Artigas","Federico Lacroze"
@@ -973,24 +978,23 @@ const DL = {
     "05:40","05:51","06:01","06:11","06:21","06:31","06:40","06:48",
     "06:58","07:08","07:18","07:26","07:34","07:42","07:50","07:58",
     "08:06","08:14","08:22","08:29","08:39","08:49","08:59","09:09",
-    "09:19","09:29","09:39","09:49","09:59","10:14","10:31","10:51",
-    "11:07","11:22","11:37","11:52","12:07","12:22","12:37","12:52",
-    "13:07","13:22","13:37","13:52","14:07","14:22","14:37","14:52",
-    "15:07","15:22","15:37","15:52","16:07","16:22","16:37","16:53",
-    "17:08","17:23","17:38","17:53","18:03","18:13","18:23","18:33",
-    "18:43","18:53","19:03","19:13","19:23","19:33","19:43","19:53",
-    "20:03","20:13","20:23","20:43","21:03","21:23","21:41","22:01",
-    "22:13","22:33","22:53","23:21","23:59"
+    "09:19","09:29","09:44","09:59","10:14","10:31","10:51","11:12",
+    "11:32","11:52","12:12","12:32","12:52","13:12","13:32","13:52",
+    "14:12","14:32","14:52","15:12","15:32","15:52","16:12","16:32",
+    "16:53","17:08","17:23","17:38","17:53","18:03","18:13","18:23",
+    "18:33","18:43","18:53","19:03","19:13","19:23","19:33","19:43",
+    "19:53","20:03","20:13","20:23","20:43","21:03","21:23","21:41",
+    "22:01","22:21","22:41","23:01","23:21","23:59"
   ],
   saturday:[
-    "01:00","02:30","03:45","04:30","05:00","05:30","05:52","06:12",
-    "06:32","06:52","07:07","07:22","07:37","07:52","08:07","08:22",
-    "08:37","08:52","09:07","09:22","09:37","09:52","10:07","10:22",
-    "10:37","10:52","11:07","11:22","11:37","11:52","12:07","12:22",
-    "12:37","12:52","13:12","13:32","13:52","14:12","14:32","14:52",
-    "15:12","15:32","15:52","16:12","16:32","16:52","17:12","17:32",
-    "17:52","18:12","18:32","18:52","19:12","19:32","19:52","20:12",
-    "20:32","20:52","21:28","21:48","22:18","22:48","23:18","23:48"
+    "01:00","02:30","03:45","04:30","05:00","05:32","06:02","06:32",
+    "06:52","07:12","07:32","07:52","08:12","08:32","08:52","09:12",
+    "09:32","09:52","10:12","10:32","10:52","11:12","11:32","11:52",
+    "12:12","12:32","12:52","13:12","13:32","13:52","14:12","14:32",
+    "14:52","15:12","15:32","15:52","16:12","16:32","16:52","17:12",
+    "17:32","17:52","18:12","18:32","18:52","19:12","19:32","19:52",
+    "20:12","20:32","20:52","21:28","21:48","22:18","22:48","23:18",
+    "23:48"
   ],
   sunday:[
     "00:01","03:12","04:15","05:30","06:20","06:55","07:25","07:55",
@@ -1013,26 +1017,25 @@ const DLC = {
   weekday:[
     "01:00","02:40","03:35","04:20","04:35","05:00","05:14","05:24",
     "05:34","05:44","05:54","06:04","06:14","06:23","06:31","06:39",
-    "06:47","06:55","07:03","07:11","07:19","07:27","07:35","07:47",
-    "07:57","08:07","08:17","08:27","08:37","08:47","08:57","09:07",
-    "09:22","09:39","09:59","10:15","10:30","10:45","11:00","11:15",
-    "11:30","11:45","12:00","12:15","12:30","12:45","13:00","13:15",
-    "13:30","13:45","14:00","14:15","14:30","14:45","15:00","15:15",
-    "15:30","15:45","16:00","16:15","16:30","16:45","17:00","17:10",
-    "17:20","17:30","17:40","17:50","18:00","18:10","18:20","18:30",
-    "18:40","18:50","19:00","19:10","19:20","19:30","19:40","19:50",
-    "20:00","20:15","20:30","20:45","21:00","21:20","21:40","22:00",
-    "22:20","22:40","23:06","23:50"
+    "06:47","06:55","07:03","07:11","07:19","07:27","07:35","07:43",
+    "07:51","07:57","08:07","08:17","08:27","08:37","08:52","09:07",
+    "09:22","09:39","09:59","10:20","10:40","11:00","11:20","11:40",
+    "12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20",
+    "14:40","15:00","15:20","15:40","16:00","16:15","16:30","16:45",
+    "17:00","17:10","17:20","17:30","17:40","17:50","18:00","18:10",
+    "18:20","18:30","18:40","18:50","19:00","19:10","19:20","19:30",
+    "19:40","19:50","20:00","20:15","20:30","20:45","21:00","21:20",
+    "21:40","22:00","22:20","22:40","23:06","23:50"
   ],
   saturday:[
-    "01:00","02:40","03:35","04:40","05:00","05:20","05:40","06:00",
-    "06:15","06:30","06:45","07:00","07:15","07:30","07:45","08:00",
-    "08:15","08:30","08:45","09:00","09:15","09:30","09:45","10:00",
-    "10:15","10:30","10:45","11:00","11:15","11:30","11:45","12:00",
-    "12:20","12:40","13:00","13:20","13:40","14:00","14:20","14:40",
-    "15:00","15:20","15:40","16:00","16:20","16:40","17:00","17:20",
-    "17:40","18:00","18:20","18:40","19:00","19:20","19:40","20:00",
-    "20:23","20:53","21:23","21:53","22:23","22:53","23:11","23:50"
+    "01:00","02:40","03:35","04:40","05:10","05:40","06:00","06:20",
+    "06:40","07:00","07:20","07:40","08:00","08:20","08:40","09:00",
+    "09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40",
+    "12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20",
+    "14:40","15:00","15:20","15:40","16:00","16:20","16:40","17:00",
+    "17:20","17:40","18:00","18:20","18:40","19:00","19:20","19:40",
+    "20:00","20:23","20:53","21:23","21:53","22:23","22:53","23:11",
+    "23:50"
   ],
   sunday:[
     "01:00","04:25","05:15","06:00","06:30","07:00","07:30","08:00",
@@ -1260,29 +1263,25 @@ function delayNote(t, o, toLacroze){
   const mine=Reports.mine(t.key);
   const who=s.riders===1?'1 pasajero':s.riders+' pasajeros';
   const nowM=toM(nowStr());
+  // Said in terms of the rider's own station o: how late the train is there and when it would come.
+  const src = s.sure ? '' : ` Según ${who}.`;
+  const mins = n => `<strong>${n} min</strong>`;
   let text;
-  if(s.yes && !s.nos.length && !s.gone(o) && !rsHadNo(t.key)){
-    // Only "Sí pasó" answers, from a station before this one: it is on its way, nobody said it was late
-    text=`Avisaron que pasó por ${ST[s.yes.st]} a las ${fmM(s.clock(s.yes.ts))}.`;
+  if(s.yes && s.gone(o)){
+    text = s.yes.st===o ? `Ya pasó por esta estación a las ${fmM(s.clock(s.yes.ts))}.` : 'Ya pasó por esta estación.';
   }else if(s.yes){
-    const at=s.clock(s.yes.ts), late=Math.max(0, at-s.sched(s.yes.st));
-    if(s.gone(o)){
-      text=`Ya pasó por ${ST[s.yes.st]} a las ${fmM(at)}.`;
-    }else{
-      const est=t.depO+Math.max(late, s.lateAt(o));
-      text=`Salió de ${ST[s.yes.st]} ${late} min tarde.`;
-      if(s.sure && est>=nowM) text+=` Pasaría por acá cerca de las <strong>${fmM(est)}</strong>.`;
-    }
+    // Seen leaving a station before this one: its delay there carries on to here
+    const late=Math.max(0, s.clock(s.yes.ts)-s.sched(s.yes.st), s.lateAt(o)), est=t.depO+late;
+    text = late<2 ? `Viene a horario.${src}` : `Viene ${mins(late)} tarde. Pasaría a las <strong>${fmM(est)}</strong>.${src}`;
   }else{
-    const last=s.nos.reduce((a,r)=>r.ts>a.ts?r:a);
-    const here=s.nos.filter(r=>r.st===o||s.beyond(o,r.st));
-    if(s.sure && here.length){
-      const ref=here.reduce((a,r)=>r.ts>a.ts?r:a), est=t.depO+s.lateAt(o);
-      text=`Demora confirmada por ${who}: a las ${fmM(s.clock(ref.ts))} no había pasado por ${ST[ref.st]}.`;
-      if(est>nowM) text+=` No pasa por acá antes de las <strong>${fmM(est)}</strong>.`;
+    const here=s.nos.filter(r=>r.st===o||s.beyond(o,r.st)), late=s.lateAt(o), est=t.depO+late;
+    if(here.length && late>=1){
+      text=`Viene al menos ${mins(late)} tarde.`;
+      if(est>nowM) text+=` Pasaría después de las <strong>${fmM(est)}</strong>.`;
+      text+=src;
     }else{
-      const mins=Math.round((Date.now()-last.ts)/60000);
-      text=`Demora reportada por ${who} en ${ST[last.st]}, ${mins<1?'recién':`hace ${mins} min`}.`;
+      // Only "No pasó" answers further down the line: it may still be on time here
+      text=`Avisaron una demora más adelante en la línea.${src}`;
     }
   }
   return `<div class="delay-note">
@@ -1575,11 +1574,11 @@ const COORDS = [
   [-58.68354, -34.55133], // Teniente Agneta
   [-58.66930, -34.55381], // Capitán Lozano
   [-58.65492, -34.55601], // Sgto. Barruffaldi
-  [-58.64060, -34.55800], // Juan E. de la Salle
+  [-58.64060, -34.55800], // Juan B. de La Salle
   [-58.62615, -34.55968], // Ejército de los Andes
   [-58.61188, -34.56105], // Rubén Darío
   [-58.59763, -34.56208], // Jorge Newbery
-  [-58.58338, -34.56266], // Pedro Podestá
+  [-58.58338, -34.56266], // Pablo Podestá
   [-58.56917, -34.56274], // Martín Coronado
   [-58.55515, -34.56233], // José M. Bosch
   [-58.54131, -34.56135], // Tropezón

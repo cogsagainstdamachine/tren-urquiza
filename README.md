@@ -18,7 +18,7 @@ Una aplicación web simple y accesible para planificar viajes en el **Tren Urqui
 
 ## Datos
 
-Los horarios están basados en el **[Horario Mural Invierno 2026](https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf)** publicado por [Metrovías](https://www.metrovias.com.ar), vigente desde el 2 de marzo de 2026.
+Los horarios están basados en el **[Horarios Urquiza Verano 2027](https://metrovias.com.ar/wp-content/uploads/2026/12/Horarios-Urquiza-verano-2027-WEB.pdf)** publicados por [Metrovías](https://www.metrovias.com.ar), vigentes desde el 14 de diciembre de 2026. Revisados contra Metrovías el 14 de diciembre de 2026.
 
 Este es un proyecto independiente y no oficial, no afiliado a Metrovías ni al Gobierno de la Provincia de Buenos Aires.
 
