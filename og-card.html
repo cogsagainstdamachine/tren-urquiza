@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#101214;font-family:Montserrat,sans-serif;color:#f1f3f5;position:relative}
+.wrap{position:absolute;left:88px;right:88px;top:72px}
+.eyebrow{font-size:26px;font-weight:600;color:#5fdad2;display:flex;align-items:center;gap:14px}
+.eyebrow::before{content:'';width:34px;height:4px;background:#3fd0c7;border-radius:2px}
+h1{margin-top:26px;font-size:76px;font-weight:800;letter-spacing:6px;text-transform:uppercase;line-height:1.05}
+p{margin-top:26px;font-size:34px;font-weight:600;color:#c8ced4;line-height:1.35;max-width:900px}
+.line{position:absolute;left:88px;right:88px;bottom:56px;height:90px}
+.line svg{width:100%;height:100%;overflow:visible}
+.lab{font-family:Montserrat;font-size:24px;font-weight:700;fill:#f1f3f5}
+</style></head><body>
+<div class="wrap">
+  <div class="eyebrow">trenurquizahorarios.ar</div>
+  <h1>Tren Urquiza<br>Horarios</h1>
+  <p>Próximos trenes entre Federico Lacroze<br>y General Lemos</p>
+</div>
+<div class="line"><svg id="s" viewBox="0 0 1024 90"></svg></div>
+<script>
+const s=document.getElementById('s'); const n=23, x0=12, x1=1012, y=24;
+let h=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#e07820" stroke-width="8" stroke-linecap="round"/>`;
+for(let i=1;i<n-1;i++){const x=x0+(x1-x0)*i/(n-1); h+=`<circle cx="${x}" cy="${y}" r="6" fill="#101214" stroke="#e07820" stroke-width="3.5"/>`;}
+h+=`<circle cx="${x0}" cy="${y}" r="13" fill="#ff8f57" stroke="#101214" stroke-width="4"/>`;
+h+=`<circle cx="${x1}" cy="${y}" r="13" fill="#3fd0c7" stroke="#101214" stroke-width="4"/>`;
+h+=`<text class="lab" x="${x0-12}" y="${y+56}">General Lemos</text><text class="lab" x="${x1+12}" y="${y+56}" text-anchor="end">Federico Lacroze</text>`;
+s.innerHTML=h;
+</script>
+</body></html>

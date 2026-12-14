@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" translate="no">
+<html lang="es-AR" translate="no">
 <head>
 <meta charset="UTF-8"/>
 <script>
@@ -53,7 +53,25 @@
   <!-- The page stays in Spanish: browsers do not offer to translate it -->
   <meta name="google" content="notranslate"/>
   <meta name="theme-color" id="theme-color" content="#1c1f23"/>
-<title>Tren Urquiza Horarios</title>
+<title>Horarios Tren Urquiza: próximos trenes de Lacroze a Lemos</title>
+<!-- What Google and link previews show -->
+<meta name="description" content="Próximos trenes de la línea Urquiza entre Federico Lacroze y General Lemos. Elegí tus estaciones y mirá los horarios de lunes a viernes, sábados, domingos y feriados."/>
+<link rel="canonical" href="https://trenurquizahorarios.ar/"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Tren Urquiza Horarios"/>
+<meta property="og:locale" content="es_AR"/>
+<meta property="og:url" content="https://trenurquizahorarios.ar/"/>
+<meta property="og:title" content="Tren Urquiza Horarios"/>
+<meta property="og:description" content="Elegí dos estaciones y te muestra los próximos trenes, con el tiempo de viaje y cada parada."/>
+<meta property="og:image" content="https://trenurquizahorarios.ar/og.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="Tren Urquiza Horarios: la línea de Federico Lacroze a General Lemos"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Tren Urquiza Horarios"/>
+<meta name="twitter:description" content="Elegí dos estaciones y te muestra los próximos trenes, con el tiempo de viaje y cada parada."/>
+<meta name="twitter:image" content="https://trenurquizahorarios.ar/og.png"/>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Tren Urquiza Horarios", "url": "https://trenurquizahorarios.ar/", "description": "Próximos trenes de la línea Urquiza entre Federico Lacroze y General Lemos. Elegí tus estaciones y mirá los horarios de lunes a viernes, sábados, domingos y feriados.", "inLanguage": "es-AR", "applicationCategory": "TravelApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "creator": {"@type": "Person", "name": "Martín Pastor", "url": "https://martin-pastor.com"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -561,6 +579,8 @@ footer{
 .footer-disclaimer{
   font-size:.78rem;color:var(--ink-light);line-height:1.55;
 }
+.footer-stations{padding:0 var(--side) 1.25rem}
+.footer-stations .nw{white-space:nowrap}
 .theme-row{
   display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;
   padding:0 var(--side) 1.25rem;
@@ -765,7 +785,7 @@ footer{
   <div class="top-in">
     <div class="topbar">
       <div class="brand">
-        <div class="brand-name">Tren Urquiza Horarios</div>
+        <h1 class="brand-name">Tren Urquiza Horarios</h1>
       </div>
       <div class="topbar-right">
         <div class="clock" id="clock" aria-live="polite" aria-label="Hora actual"></div>
@@ -900,8 +920,13 @@ footer{
     <!-- Sobre el sitio -->
     <div class="footer-support-col">
       <div class="footer-col-heading">Sobre este sitio</div>
+      <p class="footer-disclaimer">Horarios del Tren Urquiza entre Federico Lacroze y General Lemos, de lunes a viernes, sábados, domingos y feriados, según el Horario Mural de Metrovías.</p>
       <p class="footer-disclaimer">Proyecto independiente y no oficial, no afiliado a Metrovías ni al Gobierno de la Provincia de Buenos Aires. Los horarios pueden tener diferencias de +/- 3 minutos.</p>
     </div>
+  </div>
+  <div class="footer-stations">
+    <h2 class="footer-col-heading">Estaciones del Tren Urquiza</h2>
+    <p class="footer-disclaimer"><span class="nw">General Lemos,</span> <span class="nw">Sargento Cabral,</span> <span class="nw">Campo de Mayo,</span> <span class="nw">Teniente Agneta,</span> <span class="nw">Capitán Lozano,</span> <span class="nw">Sargento Barruffaldi,</span> <span class="nw">Juan E. de la Salle,</span> <span class="nw">Ejército de los Andes,</span> <span class="nw">Rubén Darío,</span> <span class="nw">Jorge Newbery,</span> <span class="nw">Pedro Podestá,</span> <span class="nw">Martín Coronado,</span> <span class="nw">José M. Bosch,</span> <span class="nw">Tropezón,</span> <span class="nw">Lourdes,</span> <span class="nw">Fernández Moreno,</span> <span class="nw">Coronel Francisco Lynch,</span> <span class="nw">Antonio Devoto,</span> <span class="nw">El Libertador,</span> <span class="nw">Doctor Francisco Beiró,</span> <span class="nw">Pedro N. Arata,</span> <span class="nw">José Artigas,</span> <span class="nw">Federico Lacroze.</span></p>
   </div>
   <div class="theme-row">
     <div class="theme-pick" role="group" aria-label="Tema">
