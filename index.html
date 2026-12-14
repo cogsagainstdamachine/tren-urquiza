@@ -32,6 +32,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <!-- The page stays in Spanish: browsers do not offer to translate it -->
   <meta name="google" content="notranslate"/>
+  <meta name="theme-color" content="#1c1f23" media="(prefers-color-scheme: dark)"/>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
 <title>Tren Urquiza Horarios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -39,7 +41,9 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  color-scheme:dark;            /* native pickers, selects and the time field go dark too */
+  /* Dark is the default; the light palette below takes over when the phone or
+     computer is set to light. Native controls (the time field) follow. */
+  color-scheme:dark;
   --paper:#101214;              /* page */
   --white:#1c1f23;              /* cards and panels (the name is older than the dark theme) */
   --field:#262a30;              /* inputs inside a panel */
@@ -58,8 +62,47 @@
   --yellow:#f0b43c;
   --note-bg:#2c2414;
   --note-ink:#f5d58f;
+  --card-hover:#22262b;
+  --field-hover:#30353c;
+  --past-hover:rgba(255,255,255,.03);
+  --warn-bg:#2a1a12;
+  --warn-rule:#5a3420;
+  --footer:#16181b;
+  --map-bg:#15181c;
+  --map-line:#3a4048;
+  --float:rgba(16,18,20,.88);   /* round buttons over the route drawing */
   --font-display:'Montserrat',sans-serif;
   --font-body:'Montserrat',sans-serif;
+}
+@media(prefers-color-scheme:light){
+  :root{
+    color-scheme:light;
+    --paper:#f2f4f6;
+    --white:#ffffff;
+    --field:#eaedf0;
+    --rule:#d3d8de;
+    --ink:#14171a;
+    --ink-mid:#39414a;
+    --ink-light:#59636d;
+    --teal:#00786f;
+    --teal-dark:#006a62;
+    --teal-xlight:#e1f3f1;
+    --teal-light:#93d3cd;
+    --on-teal:#ffffff;
+    --accent:#b23a0a;
+    --green:#17784a;
+    --note-bg:#fff3d9;
+    --note-ink:#6a4800;
+    --card-hover:#f6f7f9;
+    --field-hover:#dfe3e7;
+    --past-hover:rgba(0,0,0,.025);
+    --warn-bg:#fff1e7;
+    --warn-rule:#f0c4a6;
+    --footer:#e8ebee;
+    --map-bg:#e6eaee;
+    --map-line:#b8c0c8;
+    --float:rgba(255,255,255,.92);
+  }
 }
 html{font-size:16px}
 body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.5}
@@ -218,7 +261,7 @@ html.locked{overflow:hidden}
   font-family:var(--font-body);font-size:1rem;font-weight:600;color:var(--ink);
 }
 .pk-search input::placeholder{color:var(--ink-light);font-weight:500}
-.pk-search input::-webkit-search-cancel-button{filter:invert(1)}
+@media(prefers-color-scheme:dark){.pk-search input::-webkit-search-cancel-button{filter:invert(1)}}
 .pk-body{flex:1;overflow-y:auto;padding:.5rem 1rem 2rem;overscroll-behavior:contain}
 .pk-h{font-size:1.15rem;font-weight:800;margin:1.1rem 0 .6rem}
 .pk-list{background:var(--white);border-radius:8px;overflow:hidden}
@@ -252,7 +295,7 @@ html.locked{overflow:hidden}
 }
 /* No outlines on the cards: hover and the train open on the right (desktop)
    show as a lighter fill. Keyboard focus keeps its ring. */
-.card:hover{background:#22262b}
+.card:hover{background:var(--card-hover)}
 .card.sel{background:var(--field)}
 .card:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -279,12 +322,12 @@ html.locked{overflow:hidden}
 .now-line::before,.now-line::after{content:'';flex:1;height:2px;background:var(--teal);border-radius:1px}
 .now-line span{border:2px solid var(--teal);border-radius:4px;padding:.05rem .8rem}
 
-.no-trains{padding:1rem;background:#2a1a12;border-radius:8px;border:1.5px solid #5a3420;color:var(--accent);font-size:.85rem;font-weight:500;text-align:center}
+.no-trains{padding:1rem;background:var(--warn-bg);border-radius:8px;border:1.5px solid var(--warn-rule);color:var(--accent);font-size:.85rem;font-weight:500;text-align:center}
 
 /* DELAY REPORTS */
 .cards.quiet .card{animation:none}
 .card.past{background:transparent;border:1.5px dashed var(--rule)}
-.card.past:hover{background:rgba(255,255,255,.03)}
+.card.past:hover{background:var(--past-hover)}
 .card.past.sel{background:var(--white)}
 .card.past .trip-t{color:var(--ink-mid)}
 .card.past .rel{color:var(--ink-light)}
@@ -294,7 +337,7 @@ html.locked{overflow:hidden}
   padding:.5rem .65rem;border-radius:4px;border-left:3px solid var(--yellow);background:var(--note-bg);
   font-size:.82rem;font-weight:500;line-height:1.35;color:var(--note-ink);text-wrap:balance;
 }
-.delay-note strong{color:#fff}
+.delay-note strong{color:var(--ink)}
 /* Two answers side by side, "No pasó" and "Sí pasó", as pills */
 .report-ask{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .report-pill{
@@ -302,7 +345,7 @@ html.locked{overflow:hidden}
   background:var(--field);color:var(--ink);border:none;border-radius:999px;cursor:pointer;
   font-family:var(--font-body);font-size:.95rem;font-weight:700;transition:background .15s;
 }
-.report-pill:hover{background:#30353c}
+.report-pill:hover{background:var(--field-hover)}
 .report-pill.on{background:var(--yellow);color:#1f1503;opacity:1}
 .delay-note.soft{background:var(--field);border-left-color:var(--ink-light);color:var(--ink-mid)}
 .report-pill:disabled,.report-undo:disabled{opacity:.5;cursor:default}
@@ -432,7 +475,7 @@ html.locked{overflow:hidden}
 
 /* FOOTER */
 footer{
-  background:#16181b;
+  background:var(--footer);
   border-top:1px solid var(--rule);
 }
 .footer-grid{
@@ -526,13 +569,20 @@ footer{
   background:var(--white);animation:slideUp .25s cubic-bezier(.22,1,.36,1);
 }
 @keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
-.d-map{position:relative;height:210px;background:#15181c}
+.d-map{position:relative;height:210px;background:var(--map-bg)}
 .d-map svg{display:block;width:100%;height:100%}
-.d-map text{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#15181c;stroke-width:4px;stroke-linejoin:round}
+.d-map polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.d-map .m-all{stroke:var(--map-line);stroke-width:4}
+.d-map .m-trip{stroke:var(--line);stroke-width:5}
+.d-map .m-stop{fill:var(--map-bg);stroke:var(--line);stroke-width:1.6}
+.d-map .m-end{stroke:var(--map-bg);stroke-width:3}
+.d-map .m-end.o{fill:var(--teal)}
+.d-map .m-end.d{fill:var(--accent)}
+.d-map text{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-bg);stroke-width:4px;stroke-linejoin:round}
 .d-btn{
   position:absolute;top:.75rem;width:44px;height:44px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
-  background:rgba(16,18,20,.88);border:1px solid var(--rule);color:var(--ink);
+  background:var(--float);border:1px solid var(--rule);color:var(--ink);
 }
 .d-btn:hover{border-color:var(--ink-light)}
 .d-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
@@ -1457,15 +1507,15 @@ function routeMap(o, d){
     const [x,y]=pt(i), left=x<W/2;
     return `<text x="${left?x+10:x-10}" y="${below?y+22:y-12}" text-anchor="${left?'start':'end'}">${ST[i]}</text>`;
   };
-  const dots=trip.filter(i=>i!==o&&i!==d).map(i=>{ const [x,y]=pt(i); return `<circle cx="${x}" cy="${y}" r="2.6" fill="#15181c" stroke="#e07820" stroke-width="1.6"/>`; }).join('');
+  const dots=trip.filter(i=>i!==o&&i!==d).map(i=>{ const [x,y]=pt(i); return `<circle cx="${x}" cy="${y}" r="2.6" class="m-stop"/>`; }).join('');
   const [ax,ay]=pt(o), [bx,by]=pt(d);
   // The origin's name above its dot, the destination's below, so neighbours never overlap
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Recorrido de ${ST[o]} a ${ST[d]} en la línea Urquiza">
-    <polyline points="${line(all)}" fill="none" stroke="#3a4048" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <polyline points="${line(trip)}" fill="none" stroke="#e07820" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${line(all)}" class="m-all"/>
+    <polyline points="${line(trip)}" class="m-trip"/>
     ${dots}
-    <circle cx="${ax}" cy="${ay}" r="7" fill="#3fd0c7" stroke="#15181c" stroke-width="3"/>
-    <circle cx="${bx}" cy="${by}" r="7" fill="#ff8f57" stroke="#15181c" stroke-width="3"/>
+    <circle cx="${ax}" cy="${ay}" r="7" class="m-end o"/>
+    <circle cx="${bx}" cy="${by}" r="7" class="m-end d"/>
     ${label(o,false)}${label(d,true)}
   </svg>`;
 }
