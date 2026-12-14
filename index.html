@@ -6,6 +6,26 @@
   // Analytics count visits to the real site only, not local test copies
   var TU_LIVE = /(^|\.)trenurquizahorarios\.ar$/.test(location.hostname);
   if(!TU_LIVE) window['ga-disable-G-5D538X1KGQ'] = true;
+  // Theme: the visitor's choice in the footer, else the phone's or computer's setting.
+  // Set before the page paints, so it never flashes the other one.
+  var TU_THEME = (function(){
+    var mq = matchMedia('(prefers-color-scheme: light)'), pref = 'auto';
+    try { pref = localStorage.getItem('tu_theme') || 'auto'; } catch(e){}
+    function apply(){
+      var t = pref === 'light' || pref === 'dark' ? pref : (mq.matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = t;
+      var m = document.getElementById('theme-color');
+      if(m) m.content = t === 'light' ? '#ffffff' : '#1c1f23';
+      document.dispatchEvent(new CustomEvent('tu-theme'));
+    }
+    mq.addEventListener ? mq.addEventListener('change', function(){ if(pref === 'auto') apply(); }) : mq.addListener(function(){ if(pref === 'auto') apply(); });
+    apply();
+    return {
+      get pref(){ return pref; },
+      set: function(p){ pref = p; try { p === 'auto' ? localStorage.removeItem('tu_theme') : localStorage.setItem('tu_theme', p); } catch(e){} apply(); },
+      apply: apply
+    };
+  })();
 </script>
   <!-- Hotjar Tracking Code for Tren Urquiza -->
 <script>
@@ -32,8 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <!-- The page stays in Spanish: browsers do not offer to translate it -->
   <meta name="google" content="notranslate"/>
-  <meta name="theme-color" content="#1c1f23" media="(prefers-color-scheme: dark)"/>
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" id="theme-color" content="#1c1f23"/>
 <title>Tren Urquiza Horarios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -41,8 +60,9 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  /* Dark is the default; the light palette below takes over when the phone or
-     computer is set to light. Native controls (the time field) follow. */
+  /* Dark is the default. The light palette below takes over when the visitor
+     picks Claro, or picks Automático on a device set to light (see TU_THEME).
+     Native controls (the time field) follow. */
   color-scheme:dark;
   --paper:#101214;              /* page */
   --white:#1c1f23;              /* cards and panels (the name is older than the dark theme) */
@@ -70,12 +90,14 @@
   --footer:#16181b;
   --map-bg:#15181c;
   --map-line:#3a4048;
-  --float:rgba(16,18,20,.88);   /* round buttons over the route drawing */
+  --float:rgba(16,18,20,.88);   /* round buttons over the map */
+  --map-halo:#101214;           /* outline that keeps map labels readable over streets */
+  --caution-bg:#f2c14e;         /* the timetable-date warning */
+  --caution-ink:#261c00;
   --font-display:'Montserrat',sans-serif;
   --font-body:'Montserrat',sans-serif;
 }
-@media(prefers-color-scheme:light){
-  :root{
+:root[data-theme="light"]{
     color-scheme:light;
     --paper:#f2f4f6;
     --white:#ffffff;
@@ -102,7 +124,9 @@
     --map-bg:#e6eaee;
     --map-line:#b8c0c8;
     --float:rgba(255,255,255,.92);
-  }
+    --map-halo:#ffffff;
+    --caution-bg:#ffe08a;
+    --caution-ink:#3a2a00;
 }
 html{font-size:16px}
 body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.5}
@@ -261,7 +285,7 @@ html.locked{overflow:hidden}
   font-family:var(--font-body);font-size:1rem;font-weight:600;color:var(--ink);
 }
 .pk-search input::placeholder{color:var(--ink-light);font-weight:500}
-@media(prefers-color-scheme:dark){.pk-search input::-webkit-search-cancel-button{filter:invert(1)}}
+:root[data-theme="dark"] .pk-search input::-webkit-search-cancel-button{filter:invert(1)}
 .pk-body{flex:1;overflow-y:auto;padding:.5rem 1rem 2rem;overscroll-behavior:contain}
 .pk-h{font-size:1.15rem;font-weight:800;margin:1.1rem 0 .6rem}
 .pk-list{background:var(--white);border-radius:8px;overflow:hidden}
@@ -360,15 +384,21 @@ html.locked{overflow:hidden}
 
 /* SHARE: shown once there are trains on screen */
 #results:has(.results-empty) ~ .share{display:none}
-.share .footer-pill{padding:.6rem 1rem}
+.share .footer-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem}
+.share .logo{flex:none}
 
 /* INFO */
 .info-box{
-  background:var(--teal-xlight);border:1px solid var(--teal-light);
-  border-radius:6px;padding:.65rem .85rem;
-  font-size:.75rem;color:var(--teal-dark);line-height:1.55;
+  display:flex;gap:.65rem;align-items:flex-start;
+  background:var(--caution-bg);border:1px solid var(--caution-bg);
+  border-radius:6px;padding:.7rem .85rem;
+  font-size:.8rem;font-weight:500;color:var(--caution-ink);line-height:1.55;
 }
-.info-box strong{font-weight:600}
+.info-box svg{flex:none;margin-top:.1rem}
+.info-box strong{font-weight:700}
+.info-box .nw{white-space:nowrap}
+.info-box div{text-wrap:pretty}
+.info-box a{color:inherit}
 
 /* ── MAP COLUMN ── */
 .map-col{
@@ -508,6 +538,25 @@ footer{
 .footer-disclaimer{
   font-size:.78rem;color:var(--ink-light);line-height:1.55;
 }
+.theme-row{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;
+  max-width:800px;margin:0 auto;padding:0 1.5rem 1.25rem;
+}
+.theme-row .footer-col-heading{margin:0}
+.theme-pick{display:inline-flex;padding:3px;gap:3px;background:var(--field);border:1px solid var(--rule);border-radius:999px}
+.theme-pick button{
+  display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .85rem;border-radius:999px;
+  background:none;border:none;cursor:pointer;
+  font-family:var(--font-body);font-size:.82rem;font-weight:600;color:var(--ink-mid);
+}
+.theme-pick button:hover{color:var(--ink)}
+.theme-pick button[aria-pressed="true"]{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.theme-pick button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
+@media(max-width:380px){
+  .theme-pick{display:flex;width:100%}
+  .theme-pick button{flex:1;justify-content:center;padding:0 .4rem}
+  .theme-pick svg{display:none}
+}
 .footer-bottom{
   border-top:1px solid var(--rule);
   padding:.75rem 1.5rem;
@@ -569,16 +618,26 @@ footer{
   background:var(--white);animation:slideUp .25s cubic-bezier(.22,1,.36,1);
 }
 @keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
-.d-map{position:relative;height:210px;background:var(--map-bg)}
-.d-map svg{display:block;width:100%;height:100%}
+.d-map{position:relative;height:240px;overflow:hidden;background:var(--map-bg)}
+.d-tiles{position:absolute;inset:0}
+.d-tiles img{position:absolute;max-width:none;user-select:none;pointer-events:none}
+/* The street map is light; in the dark theme it is turned dark, with its colours kept */
+.d-tiles{filter:saturate(.55)}
+:root[data-theme="dark"] .d-tiles{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.85) saturate(.5)}
+.d-map svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.d-attr{
+  position:absolute;right:0;bottom:8px;padding:1px 6px;border-radius:2px 0 0 2px;
+  font-size:.62rem;line-height:1.5;color:var(--ink-mid);background:var(--float);
+}
+.d-attr a{color:inherit}
 .d-map polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .d-map .m-all{stroke:var(--map-line);stroke-width:4}
 .d-map .m-trip{stroke:var(--line);stroke-width:5}
-.d-map .m-stop{fill:var(--map-bg);stroke:var(--line);stroke-width:1.6}
-.d-map .m-end{stroke:var(--map-bg);stroke-width:3}
+.d-map .m-stop{fill:var(--white);stroke:var(--line);stroke-width:1.6}
+.d-map .m-end{stroke:var(--white);stroke-width:3}
 .d-map .m-end.o{fill:var(--teal)}
 .d-map .m-end.d{fill:var(--accent)}
-.d-map text{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-bg);stroke-width:4px;stroke-linejoin:round}
+.d-map text{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--map-halo);stroke-width:4px;stroke-linejoin:round}
 .d-btn{
   position:absolute;top:.75rem;width:44px;height:44px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -588,6 +647,21 @@ footer{
 .d-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
 .d-back{left:.75rem}
 .d-share{right:.75rem;color:var(--teal)}
+.d-share[aria-expanded="true"]{border-color:var(--teal)}
+.share-menu{
+  position:absolute;top:calc(.75rem + 52px);right:.75rem;z-index:3;min-width:210px;padding:.35rem;
+  background:var(--white);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);
+}
+.share-menu[hidden]{display:none}
+.sm-item{
+  display:flex;align-items:center;gap:.7rem;width:100%;min-height:44px;padding:.5rem .7rem;border-radius:4px;
+  background:none;border:none;cursor:pointer;text-align:left;text-decoration:none;
+  font-family:var(--font-body);font-size:.95rem;font-weight:600;color:var(--ink);
+}
+.sm-item svg{flex:none}
+.sm-item[hidden]{display:none}
+.sm-item:hover{background:var(--field)}
+.sm-item:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--teal)}
 .d-sheet{position:relative;margin-top:-8px;background:var(--white);border-radius:8px 8px 0 0;padding:1.2rem 1rem 2rem}
 .d-title{font-size:1.4rem;font-weight:800;line-height:1.25;color:var(--ink);text-wrap:balance}
 .d-title .nw{white-space:nowrap}
@@ -632,7 +706,7 @@ footer{
     position:sticky;top:1.25rem;inset:auto;z-index:auto;animation:none;
     max-height:calc(100vh - 2.5rem);border-radius:8px;grid-column:2;
   }
-  .d-map{height:170px}
+  .d-map{height:200px}
   .d-back{display:none}
   .d-sheet{margin-top:0;border-radius:0}
 }
@@ -739,16 +813,17 @@ footer{
     <div class="pane share">
       <div class="eyebrow">Compartir</div>
       <div class="footer-links">
-        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar">WhatsApp</a>
-        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar">X (Twitter)</a>
+        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>WhatsApp</a>
+        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>X (Twitter)</a>
       </div>
     </div>
 
     <!-- INFO -->
     <div class="pane">
       <div class="info-box" role="note">
-        Horarios vigentes desde el <strong>2 de marzo 2026</strong>.<br>
-        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" style="color:inherit">metrovias.com.ar</a></strong> · <strong>0800-555-1616</strong>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2 18.6 17.2H1.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.6v4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.7" r="1.15" fill="currentColor"/></svg>
+        <div>Horarios vigentes desde el <strong class="nw">2 de marzo 2026</strong>.<br>
+        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener">metrovias.com.ar</a></strong> <span class="nw">· <strong>0800-555-1616</strong></span></div>
       </div>
     </div>
   </div>
@@ -759,9 +834,15 @@ footer{
     <button type="button" class="d-btn d-back" id="detail-back" aria-label="Volver a los trenes">
       <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M13.5 4.5 7 11l6.5 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button type="button" class="d-btn d-share" id="detail-share" aria-label="Compartir este tren">
+    <button type="button" class="d-btn d-share" id="detail-share" aria-label="Compartir este tren" aria-expanded="false" aria-controls="share-menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6M6 9H4.5v8.5h11V9H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <div class="share-menu" id="share-menu" hidden>
+      <a class="sm-item" id="sm-wa" data-share="train-whatsapp" target="_blank" rel="noopener" href="#"><svg class="logo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>WhatsApp</a>
+      <a class="sm-item" id="sm-x" data-share="train-x" target="_blank" rel="noopener" href="#"><svg class="logo" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>X (Twitter)</a>
+      <button type="button" class="sm-item" id="sm-copy"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-.8.8M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l.8-.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Copiar texto</span></button>
+      <button type="button" class="sm-item" id="sm-more" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6M6 9H4.5v8.5h11V9H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Más opciones</button>
+    </div>
     <div class="d-sheet" id="d-sheet"></div>
   </aside>
 
@@ -801,6 +882,17 @@ footer{
     <div class="footer-support-col">
       <div class="footer-col-heading">Sobre este sitio</div>
       <p class="footer-disclaimer">Proyecto independiente y no oficial, no afiliado a Metrovías ni al Gobierno de la Provincia de Buenos Aires. Los horarios pueden tener diferencias de +/- 3 minutos.</p>
+    </div>
+  </div>
+  <div class="theme-row">
+    <span class="footer-col-heading" id="theme-h">Tema</span>
+    <div class="theme-pick" role="group" aria-labelledby="theme-h">
+      <button type="button" data-theme-pick="auto" aria-pressed="true">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="3.5" width="16" height="11" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M7 17.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Automático</button>
+      <button type="button" data-theme-pick="light" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Claro</button>
+      <button type="button" data-theme-pick="dark" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.5 12.3A7 7 0 0 1 7.7 3.5a7 7 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Oscuro</button>
     </div>
   </div>
   <div class="footer-bottom">
@@ -1178,8 +1270,11 @@ function liveRefresh(){
 }
 
 // ── CLOCK ─────────────────────────────────────────────────────────────────────
+let lastMin=-1;
 function tick(){
   const d=new Date();
+  // "Salir ahora · 10:47" moves on with the clock
+  if(d.getMinutes()!==lastMin){ lastMin=d.getMinutes(); if(S.isNow) updateWhen(); }
   document.getElementById('clock').textContent=
     `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
   const days=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -1482,6 +1577,7 @@ function closeTrain(){
 
 function syncDetail(){
   const el=document.getElementById('detail');
+  if(!document.getElementById('share-menu').hidden) shareMenu(false);
   const show = !!sel && S.orig!==null && S.dest!==null && (WIDE.matches || detailOpen);
   el.hidden=!show;
   // On a phone it covers the page, so it is a dialog; on desktop a column beside the list
@@ -1492,32 +1588,52 @@ function syncDetail(){
   lockScroll();
 }
 
-// The whole line, drawn from the stations' real positions, with the trip on it
+// The trip on a street map: OpenStreetMap tiles, the line drawn over them
+const TILE=256;
+const mx=(lng,z)=>(lng+180)/360*TILE*2**z;
+const my=(lat,z)=>{ const sn=Math.sin(lat*Math.PI/180); return (.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*TILE*2**z; };
 function routeMap(o, d){
-  const W=360, H=170, P=30;
-  const xs=STATION_AT.map(([lat,lng])=>lng*Math.cos(lat*Math.PI/180)), ys=STATION_AT.map(([lat])=>-lat);
-  const x0=Math.min(...xs), y0=Math.min(...ys);
-  const k=Math.min((W-2*P)/(Math.max(...xs)-x0), (H-2*P)/(Math.max(...ys)-y0));
-  const ox=(W-(Math.max(...xs)-x0)*k)/2, oy=(H-(Math.max(...ys)-y0)*k)/2;
-  const pt=i=>[+(ox+(xs[i]-x0)*k).toFixed(1), +(oy+(ys[i]-y0)*k).toFixed(1)];
+  const box=document.getElementById('d-map');
+  const W=box.clientWidth||360, H=box.clientHeight||240;
+  const lo=Math.min(o,d), hi=Math.max(o,d), trip=[];
+  for(let i=lo;i<=hi;i++) trip.push(i);
+  const lats=trip.map(i=>STATION_AT[i][0]), lngs=trip.map(i=>STATION_AT[i][1]);
+  const latN=Math.max(...lats), latS=Math.min(...lats), lngW=Math.min(...lngs), lngE=Math.max(...lngs);
+  // Room for the round buttons at the top and the names beside the end dots
+  const padT=70, padB=34, padX=40;
+  // Zoom so the trip fills the space; between whole levels the tiles are scaled
+  const fit=Math.min(Math.log2((W-2*padX)/Math.max(mx(lngE,0)-mx(lngW,0),1e-9)), Math.log2((H-padT-padB)/Math.max(my(latS,0)-my(latN,0),1e-9)));
+  const z=Math.max(10, Math.min(16, fit)), zi=Math.floor(z), sc=2**(z-zi), T=TILE*sc;
+  const left=(mx(lngW,z)+mx(lngE,z))/2 - W/2;
+  const top=(my(latN,z)+my(latS,z))/2 - (padT+(H-padT-padB)/2);
+  let tiles='';
+  for(let tx=Math.floor(left/T); tx<=Math.floor((left+W)/T); tx++)
+    for(let ty=Math.floor(top/T); ty<=Math.floor((top+H)/T); ty++)
+      tiles+=`<img alt="" src="https://tile.openstreetmap.org/${zi}/${tx}/${ty}.png" style="left:${(tx*T-left).toFixed(1)}px;top:${(ty*T-top).toFixed(1)}px;width:${(T+.5).toFixed(1)}px;height:${(T+.5).toFixed(1)}px">`;
+  const pt=i=>[+(mx(STATION_AT[i][1],z)-left).toFixed(1), +(my(STATION_AT[i][0],z)-top).toFixed(1)];
   const line=ids=>ids.map(i=>pt(i).join(',')).join(' ');
-  const lo=Math.min(o,d), hi=Math.max(o,d), trip=[], all=[];
-  for(let i=0;i<ST.length;i++){ all.push(i); if(i>=lo&&i<=hi) trip.push(i); }
   const label=(i, below)=>{
     const [x,y]=pt(i), left=x<W/2;
-    return `<text x="${left?x+10:x-10}" y="${below?y+22:y-12}" text-anchor="${left?'start':'end'}">${ST[i]}</text>`;
+    return `<text x="${left?x+12:x-12}" y="${below?y+24:y-14}" text-anchor="${left?'start':'end'}">${ST[i]}</text>`;
   };
-  const dots=trip.filter(i=>i!==o&&i!==d).map(i=>{ const [x,y]=pt(i); return `<circle cx="${x}" cy="${y}" r="2.6" class="m-stop"/>`; }).join('');
+  const dots=trip.filter(i=>i!==o&&i!==d).map(i=>{ const [x,y]=pt(i); return `<circle cx="${x}" cy="${y}" r="3.2" class="m-stop"/>`; }).join('');
   const [ax,ay]=pt(o), [bx,by]=pt(d);
   // The origin's name above its dot, the destination's below, so neighbours never overlap
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Recorrido de ${ST[o]} a ${ST[d]} en la línea Urquiza">
-    <polyline points="${line(all)}" class="m-all"/>
+  return `<div class="d-tiles" aria-hidden="true">${tiles}</div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa del recorrido de ${ST[o]} a ${ST[d]} en la línea Urquiza">
+    <polyline points="${line(ST.map((_,i)=>i))}" class="m-all"/>
     <polyline points="${line(trip)}" class="m-trip"/>
     ${dots}
-    <circle cx="${ax}" cy="${ay}" r="7" class="m-end o"/>
-    <circle cx="${bx}" cy="${by}" r="7" class="m-end d"/>
+    <circle cx="${ax}" cy="${ay}" r="8" class="m-end o"/>
+    <circle cx="${bx}" cy="${by}" r="8" class="m-end d"/>
     ${label(o,false)}${label(d,true)}
-  </svg>`;
+  </svg>
+  <div class="d-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>`;
+}
+function drawMap(){
+  const el=document.getElementById('detail');
+  if(!sel || el.hidden || S.orig===null || S.dest===null) return;
+  document.getElementById('d-map').innerHTML=routeMap(S.orig,S.dest);
 }
 
 // A station's name with the coloured bar held to its first word, so a line never starts with the bar alone
@@ -1527,7 +1643,7 @@ function renderDetail(){
   const t=sel, o=S.orig, d=S.dest;
   const toLacroze=o<d, term=toLacroze?'Federico Lacroze':'General Lemos';
   const TM=toLacroze?TM_LM:TM_LC, at=i=>t.depO+(TM[i]-TM[o]);
-  document.getElementById('d-map').innerHTML=routeMap(o,d);
+  drawMap();
 
   let rel='';
   if(S.isNow){
@@ -1562,19 +1678,46 @@ function renderDetail(){
   });
 }
 
-// The phone's own share sheet; a computer without one copies the text
-function shareTrain(){
-  if(!sel) return;
-  const text=`Tren de las ${fmM(sel.depO)} de ${ST[S.orig]} a ${ST[S.dest]}, llega ${fmM(sel.arrD)}.`;
-  const url='https://trenurquizahorarios.ar';
-  if(typeof gtag==='function') gtag('event','share',{method:'train'});
-  if(navigator.share){ navigator.share({title:'Tren Urquiza Horarios', text, url}).catch(()=>{}); return; }
-  if(!navigator.clipboard) return;
-  navigator.clipboard.writeText(`${text} ${url}`).then(()=>{
-    const b=document.getElementById('detail-share'), was=b.innerHTML;
-    b.innerHTML=CHECK_ICON; say('Copiado. Pegalo donde lo quieras compartir.');
-    setTimeout(()=>{ b.innerHTML=was; }, 1600);
-  }, ()=>{});
+// Share a train: WhatsApp, X, copy the text, or the phone's own share sheet
+function shareText(){ return `Tren de las ${fmM(sel.depO)} de ${ST[S.orig]} a ${ST[S.dest]}, llega ${fmM(sel.arrD)}.`; }
+const SHARE_URL='https://trenurquizahorarios.ar';
+function shareMenu(open){
+  const m=document.getElementById('share-menu'), b=document.getElementById('detail-share');
+  if(open===undefined) open=m.hidden;
+  if(open && !sel) return;
+  if(open){
+    const text=shareText();
+    document.getElementById('sm-wa').href='https://wa.me/?text='+encodeURIComponent(`${text} ${SHARE_URL}`);
+    document.getElementById('sm-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(SHARE_URL);
+    document.getElementById('sm-more').hidden=!navigator.share;
+  }
+  m.hidden=!open;
+  b.setAttribute('aria-expanded', String(open));
+  if(open) document.getElementById('sm-wa').focus();
+}
+function shareCopy(){
+  const text=`${shareText()} ${SHARE_URL}`, btn=document.getElementById('sm-copy');
+  const done=()=>{
+    btn.querySelector('span').textContent='Copiado';
+    say('Copiado. Pegalo donde lo quieras compartir.');
+    setTimeout(()=>{ btn.querySelector('span').textContent='Copiar texto'; shareMenu(false); document.getElementById('detail-share').focus(); }, 1200);
+  };
+  if(typeof gtag==='function') gtag('event','share',{method:'train-copy'});
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, ()=>legacyCopy(text)&&done());
+  else if(legacyCopy(text)) done();
+}
+function legacyCopy(text){
+  const t=document.createElement('textarea'); t.value=text; t.setAttribute('readonly','');
+  t.style.cssText='position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(t); t.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  t.remove(); return ok;
+}
+function shareMore(){
+  if(!navigator.share) return;
+  if(typeof gtag==='function') gtag('event','share',{method:'train-native'});
+  navigator.share({title:'Tren Urquiza Horarios', text:shareText(), url:SHARE_URL}).catch(()=>{});
+  shareMenu(false);
 }
 
 // ── CANVAS MAP ───────────────────────────────────────────────────────────────
@@ -1952,7 +2095,7 @@ const DAY_LBL = {weekday:'Lunes a viernes', saturday:'Sábado', sunday:'Domingo 
 // "Salir ahora", or the hour and day picked by hand
 function updateWhen(){
   document.getElementById('when-label').innerHTML =
-    S.isNow ? 'ahora' : `<span class="nw">${document.getElementById('ttime').value||nowStr()} ·</span> <span class="nw">${DAY_LBL[S.day]}</span>`;
+    S.isNow ? `<span class="nw">ahora · ${nowStr()}</span>` : `<span class="nw">${document.getElementById('ttime').value||nowStr()} ·</span> <span class="nw">${DAY_LBL[S.day]}</span>`;
 }
 
 function setPills(day){
@@ -2044,8 +2187,30 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   // A train's page: back, share, Escape
   document.getElementById('detail-back').addEventListener('click', popLayer);
-  document.getElementById('detail-share').addEventListener('click', shareTrain);
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && detailOpen && !WIDE.matches) popLayer(); });
+  document.getElementById('detail-share').addEventListener('click', e=>{ e.stopPropagation(); shareMenu(); });
+  document.getElementById('sm-copy').addEventListener('click', shareCopy);
+  document.getElementById('sm-more').addEventListener('click', shareMore);
+  ['sm-wa','sm-x'].forEach(id=>document.getElementById(id).addEventListener('click',()=>setTimeout(()=>shareMenu(false),0)));
+  document.addEventListener('click', e=>{
+    const m=document.getElementById('share-menu');
+    if(!m.hidden && !m.contains(e.target)) shareMenu(false);
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Escape') return;
+    if(!document.getElementById('share-menu').hidden){ shareMenu(false); document.getElementById('detail-share').focus(); return; }
+    if(detailOpen && !WIDE.matches) popLayer();
+  });
+  // The map is drawn to the panel's size and the theme's colours: redraw when either changes
+  let mapTimer;
+  window.addEventListener('resize', ()=>{ clearTimeout(mapTimer); mapTimer=setTimeout(drawMap, 150); });
+  document.addEventListener('tu-theme', drawMap);
+
+  // Theme picker in the footer
+  const themeBtns=[...document.querySelectorAll('[data-theme-pick]')];
+  const showTheme=()=>themeBtns.forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.themePick===TU_THEME.pref)));
+  themeBtns.forEach(b=>b.addEventListener('click',()=>{ TU_THEME.set(b.dataset.themePick); showTheme(); }));
+  document.addEventListener('tu-theme', showTheme);
+  showTheme(); TU_THEME.apply();
   // Turning a phone or resizing a window across 900px moves the train between page and column
   let wasWide=WIDE.matches;
   const onWidth=()=>{
