@@ -165,6 +165,12 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 /* ── TOP: the site's name and the trip picker in one band, the full width of
    the screen. Its inner block lines up with .layout at every width. ── */
 .top{background:var(--white);color:var(--ink);border-bottom:1px solid var(--rule)}
+/* On phones the station picker stays on screen while the list scrolls. The title line
+   scrolls away first: the negative top is its height (padding + title + gap). */
+@media(max-width:720px){
+  .top{position:sticky;top:calc(-.85rem - 1.1rem - .8rem);z-index:50}
+  html{scroll-padding-top:11rem} /* a focused train card lands below the picker, not under it */
+}
 .top-in{max-width:640px;margin:0 auto;padding:.85rem 10px .5rem}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
 .brand{min-width:0}
