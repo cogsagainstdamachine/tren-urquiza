@@ -399,10 +399,9 @@ html.locked{overflow:hidden}
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* SHARE: shown once there are trains on screen */
-#results:has(.results-empty) ~ .share{display:none}
-.share .footer-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem}
-.share .logo{flex:none}
+/* SHARE: in the footer, with the two logos */
+.footer-share-h{margin-top:1.25rem}
+.footer-share .logo{flex:none}
 
 /* INFO */
 .info-box{
@@ -545,18 +544,19 @@ footer{
   color:var(--ink-light);margin-bottom:.75rem;
 }
 .footer-links{display:flex;flex-wrap:wrap;gap:.5rem}
+/* Footer links are pills, like the theme picker */
 .footer-pill{
-  display:inline-block;
-  padding:.35rem .85rem;
-  border:1.5px solid var(--rule);
-  border-radius:6px;
-  font-size:.82rem;font-weight:500;
+  display:inline-flex;align-items:center;gap:.45rem;
+  min-height:40px;padding:0 1rem;
+  border:1px solid var(--rule);border-radius:999px;
+  font-size:.82rem;font-weight:600;
   color:var(--ink-mid);
   text-decoration:none;
   background:var(--field);
-  transition:all .15s;
+  transition:color .15s,border-color .15s;
 }
-.footer-pill:hover{border-color:var(--teal);color:var(--teal)}
+.footer-pill:hover{color:var(--ink);border-color:var(--ink-light)}
+.footer-pill:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
 .footer-support-col{display:flex;flex-direction:column;gap:.6rem}
 .footer-disclaimer{
   font-size:.78rem;color:var(--ink-light);line-height:1.55;
@@ -586,6 +586,8 @@ footer{
   gap:.4rem;
   color:var(--ink-light);font-size:.72rem;
 }
+.footer-bottom .nw{white-space:nowrap}
+.made-by{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
 .footer-link{
   color:var(--teal-dark);text-decoration:none;font-weight:500;
   transition:color .15s;
@@ -831,21 +833,12 @@ footer{
     </section>
     <div id="report-live" class="sr-only" role="status"></div>
 
-    <!-- SHARE: shown once there are results on screen -->
-    <div class="pane share">
-      <div class="eyebrow">Compartir</div>
-      <div class="footer-links">
-        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>WhatsApp</a>
-        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>X (Twitter)</a>
-      </div>
-    </div>
-
     <!-- INFO -->
     <div class="pane">
       <div class="info-box" role="note">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2 18.6 17.2H1.4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 7.6v4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.7" r="1.15" fill="currentColor"/></svg>
         <div>Horarios vigentes desde el <strong class="nw">2 de marzo 2026</strong>.<br>
-        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener">metrovias.com.ar</a></strong> <span class="nw">· <strong>0800-555-1616</strong></span></div>
+        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener">metrovias.com.ar</a></strong> <span class="nw">o al <strong>0800-555-1616</strong></span></div>
       </div>
     </div>
   </div>
@@ -897,7 +890,11 @@ footer{
       <div class="footer-links">
         <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-pill">Metrovías</a>
         <a href="https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf" target="_blank" rel="noopener" class="footer-pill">Horario Mural 2026</a>
-        <a href="https://cafecito.app/martin-pastor" target="_blank" rel="noopener" class="footer-pill">☕ Invitame un café</a>
+      </div>
+      <div class="footer-col-heading footer-share-h">Compartir</div>
+      <div class="footer-links footer-share">
+        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>WhatsApp</a>
+        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar"><svg class="logo" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>X (Twitter)</a>
       </div>
     </div>
     <!-- Sobre el sitio -->
@@ -917,8 +914,9 @@ footer{
     </div>
   </div>
   <div class="footer-bottom">
-    <span>Basado en el <a href="https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf" target="_blank" rel="noopener" class="footer-link">Horario Mural Invierno 2026</a> · <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-link">Metrovías</a></span>
-    <span>Hecho por <a href="https://martin-pastor.com" target="_blank" rel="noopener" class="footer-link">Martin Pastor</a></span>
+    <span>Basado en el <span class="nw"><a href="https://metrovias.com.ar/wp-content/uploads/2026/02/Horarios-Mural_-invierno-2026-curvas.pdf" target="_blank" rel="noopener" class="footer-link">Horario Mural Invierno 2026</a> · <a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" class="footer-link">Metrovías</a></span></span>
+    <span class="made-by"><span>Hecho por <a href="https://martin-pastor.com" target="_blank" rel="noopener" class="footer-link">Martin Pastor</a></span>
+      <a href="https://cafecito.app/martin-pastor" target="_blank" rel="noopener" class="footer-pill">☕ Invitame un café</a></span>
   </div>
 </footer>
 
