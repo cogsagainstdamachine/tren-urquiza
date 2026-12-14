@@ -82,7 +82,12 @@
   --yellow:#f0b43c;
   --note-bg:#2c2414;
   --note-ink:#f5d58f;
-  --card-hover:#22262b;
+  --card-alt:#25292e;           /* every second train, so the list reads row by row */
+  --card-hover:#2c3036;
+  --card-sel:#343940;
+  --no-bg:#3a2326;--no-ink:#ffb4ad;--no-on:#ff8a80;--no-on-ink:#2a0503;
+  --yes-bg:#1b3528;--yes-ink:#93e6b8;--yes-on:#4fd492;--yes-on-ink:#04210f;
+  --pill-hover:brightness(1.15);
   --field-hover:#30353c;
   --past-hover:rgba(255,255,255,.03);
   --warn-bg:#2a1a12;
@@ -115,7 +120,12 @@
     --green:#17784a;
     --note-bg:#fff3d9;
     --note-ink:#6a4800;
-    --card-hover:#f6f7f9;
+    --card-alt:#eef1f4;
+    --card-hover:#e7ebef;
+    --card-sel:#dde2e7;
+    --no-bg:#fde9e7;--no-ink:#9b1c14;--no-on:#b3261e;--no-on-ink:#ffffff;
+    --yes-bg:#e2f4e9;--yes-ink:#135f34;--yes-on:#17784a;--yes-on-ink:#ffffff;
+    --pill-hover:brightness(.96);
     --field-hover:#dfe3e7;
     --past-hover:rgba(0,0,0,.025);
     --warn-bg:#fff1e7;
@@ -319,8 +329,9 @@ html.locked{overflow:hidden}
 }
 /* No outlines on the cards: hover and the train open on the right (desktop)
    show as a lighter fill. Keyboard focus keeps its ring. */
+.card.alt{background:var(--card-alt)}
 .card:hover{background:var(--card-hover)}
-.card.sel{background:var(--field)}
+.card.sel{background:var(--card-sel)}
 .card:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .card:nth-child(2){animation-delay:40ms}
@@ -369,8 +380,14 @@ html.locked{overflow:hidden}
   background:var(--field);color:var(--ink);border:none;border-radius:999px;cursor:pointer;
   font-family:var(--font-body);font-size:.95rem;font-weight:700;transition:background .15s;
 }
-.report-pill:hover{background:var(--field-hover)}
-.report-pill.on{background:var(--yellow);color:#1f1503;opacity:1}
+.report-pill{display:inline-flex;align-items:center;justify-content:center;gap:.45rem}
+.report-pill svg{flex:none}
+.report-pill.no{background:var(--no-bg);color:var(--no-ink)}
+.report-pill.yes{background:var(--yes-bg);color:var(--yes-ink)}
+.report-pill:hover{filter:var(--pill-hover)}
+.report-pill:disabled:hover{filter:none}
+.report-pill.no.on{background:var(--no-on);color:var(--no-on-ink);opacity:1}
+.report-pill.yes.on{background:var(--yes-on);color:var(--yes-on-ink);opacity:1}
 .delay-note.soft{background:var(--field);border-left-color:var(--ink-light);color:var(--ink-mid)}
 .report-pill:disabled,.report-undo:disabled{opacity:.5;cursor:default}
 .report-pill.on:disabled{opacity:1}
@@ -504,18 +521,24 @@ html.locked{overflow:hidden}
 }
 
 /* FOOTER */
+/* The footer's text lines up with the page above: same column width and side
+   gutter as .layout, while its background and rules run edge to edge */
 footer{
+  --col:640px;--gut:1rem;
+  --side:max(var(--gut), calc((100% - var(--col))/2 + var(--gut)));
   background:var(--footer);
   border-top:1px solid var(--rule);
 }
+@media(min-width:721px){footer{--gut:1.5rem}}
+@media(min-width:900px){footer{--col:1040px}}
 .footer-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:1.5rem;
-  padding:1.5rem 1.5rem 1rem;
-  max-width:800px;
-  margin:0 auto;
+  padding:1.5rem var(--side) 1rem;
 }
+/* From 900px the two columns sit over the train list and the side panel */
+@media(min-width:900px){.footer-grid{grid-template-columns:minmax(0,1fr) 420px;column-gap:2rem}}
 @media(max-width:500px){.footer-grid{grid-template-columns:1fr;gap:1rem}}
 .footer-col-heading{
   font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
@@ -540,9 +563,8 @@ footer{
 }
 .theme-row{
   display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;
-  max-width:800px;margin:0 auto;padding:0 1.5rem 1.25rem;
+  padding:0 var(--side) 1.25rem;
 }
-.theme-row .footer-col-heading{margin:0}
 .theme-pick{display:inline-flex;padding:3px;gap:3px;background:var(--field);border:1px solid var(--rule);border-radius:999px}
 .theme-pick button{
   display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:0 .85rem;border-radius:999px;
@@ -559,7 +581,7 @@ footer{
 }
 .footer-bottom{
   border-top:1px solid var(--rule);
-  padding:.75rem 1.5rem;
+  padding:.75rem var(--side);
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   gap:.4rem;
   color:var(--ink-light);font-size:.72rem;
@@ -885,8 +907,7 @@ footer{
     </div>
   </div>
   <div class="theme-row">
-    <span class="footer-col-heading" id="theme-h">Tema</span>
-    <div class="theme-pick" role="group" aria-labelledby="theme-h">
+    <div class="theme-pick" role="group" aria-label="Tema">
       <button type="button" data-theme-pick="auto" aria-pressed="true">
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2" y="3.5" width="16" height="11" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M7 17.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Automático</button>
       <button type="button" data-theme-pick="light" aria-pressed="false">
@@ -1253,8 +1274,8 @@ function reportAsk(t, o, toLacroze, late){
   if(late<=REPORT_AFTER || mine.yes || (s && s.gone(o))) return '';
   // Both answers are always there. One this phone already gave stays lit and cannot be sent twice.
   const btn=(k,label)=>mine[k]
-    ? `<button type="button" class="report-pill on" aria-pressed="true" disabled>${label}</button>`
-    : `<button type="button" class="report-pill" data-report="${k}" data-train="${t.key}">${label}</button>`;
+    ? `<button type="button" class="report-pill ${k} on" aria-pressed="true" disabled>${REPORT_ICON[k]}${label}</button>`
+    : `<button type="button" class="report-pill ${k}" data-report="${k}" data-train="${t.key}">${REPORT_ICON[k]}${label}</button>`;
   return `<div class="report-ask" role="group" aria-label="¿Pasó el tren de las ${fmM(t.depO)}?">${btn('no','No pasó')}${btn('yes','Sí pasó')}</div>`;
 }
 
@@ -1307,6 +1328,11 @@ const Recent = {
 // A page of its own on phones, a window on wider screens. which: 'orig' or 'dest'.
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,]/g,'');
 const CLOCK_ICON='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3.5 11a7.5 7.5 0 1 0 2.2-5.3M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7v4.3l2.8 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+// ✕ for "No pasó", ✓ for "Sí pasó"
+const REPORT_ICON={
+  no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  yes:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
 const CHECK_ICON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let pickFor='orig';
 
@@ -1467,7 +1493,7 @@ function doSearch(quiet){
   const html=trains.map((t,i)=>{
     const isN=i===0;
     const w=showWait ? relLabel(t.depO-now) : null;
-    return `<div class="card${isN?' next':''}" role="listitem" tabindex="0"
+    return `<div class="card${isN?' next':''}${i%2?' alt':''}" role="listitem" tabindex="0"
       aria-label="${isN?'Próximo tren. ':''}Sale a las ${fmM(t.depO)} de ${ST[o]}, llega ${fmM(t.arrD)} a ${ST[d]}, hacia ${term}.${w?' Sale '+w.t+'.':''} Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
       ${trip(t)}
