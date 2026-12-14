@@ -150,9 +150,9 @@ export default {
     const open = forTrain.length ? LATE_WINDOW : PAST_WINDOW;
     if (late < REPORT_AFTER || late > open + 2) return json({ error: 'not overdue' }, 422, cors);
 
-    // "It has left" only answers a report someone made. One of each per rider,
-    // and no going back to "not yet" after saying it left.
-    if (k === 'yes' && !forTrain.length) return json({ error: 'nothing to answer' }, 422, cors);
+    // Since 2026-12-14 the page asks both ways ("No pasó" / "Sí pasó"), so either
+    // can come first. One of each per rider, and no going back to "not yet" after
+    // saying it left.
     if (mine.some(r => (r.k || 'no') === k || r.k === 'yes')) return json({ error: 'already reported' }, 409, cors);
     if (list.length >= PER_DAY) return json({ error: 'full' }, 429, cors);
 

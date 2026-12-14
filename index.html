@@ -67,41 +67,33 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .skip{position:absolute;top:-60px;left:1rem;background:var(--teal);color:var(--on-teal);padding:.4rem .9rem;border-radius:0 0 6px 6px;font-weight:600;font-size:.85rem;z-index:9999;text-decoration:none;transition:top .2s}
 .skip:focus{top:0}
 
-/* ── TOP BAR ── */
-.topbar{
-  background:var(--white);color:var(--ink);
-  display:flex;align-items:center;justify-content:space-between;
-  /* Side padding follows .layout, so the site name starts where the planner does
-     and the clock ends where the trains do, at every width */
-  padding:.75rem max(1rem, calc((100% - 640px) / 2 + 1rem));gap:1rem;
-  border-bottom:1px solid var(--rule);
-}
-.topbar-left{display:flex;align-items:center;gap:.85rem;min-width:0}
+/* ── TOP: the site's name and the trip picker in one band, the full width of
+   the screen. Its inner block lines up with .layout at every width. ── */
+.top{background:var(--white);color:var(--ink);border-bottom:1px solid var(--rule)}
+.top-in{max-width:640px;margin:0 auto;padding:.85rem 1rem .5rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.8rem}
 .brand{min-width:0}
 .brand-name{font-family:var(--font-display);font-size:1.1rem;letter-spacing:3px;font-weight:800;text-transform:uppercase;line-height:1;color:var(--ink);white-space:nowrap}
-.brand-sub{font-size:.62rem;font-weight:600;color:var(--teal-dark);letter-spacing:.7px;text-transform:uppercase;margin-top:2px}
+@media(max-width:360px){.brand-name{letter-spacing:2px}}
 .topbar-right{text-align:right;flex-shrink:0}
 @media(max-width:720px){.topbar-right{display:none}}
 .clock{font-family:var(--font-display);font-size:1.2rem;letter-spacing:3px;font-weight:700;color:var(--teal);line-height:1}
 .dateline{font-size:.62rem;color:var(--ink-light);letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
 
-/* ── LAYOUT: one column on phones; from 900px the planner sits left and the
-   trains right, in a centred block that never stretches across the screen ── */
+/* ── LAYOUT: one column on phones; from 900px the trains sit left and the
+   tapped train's detail right, in a centred block ── */
 .layout{max-width:640px;margin:0 auto;padding:1rem 1rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
+.col{display:flex;flex-direction:column;gap:1rem;min-width:0}
 @media(min-width:721px){
+  .top-in{padding:1rem 1.5rem .6rem}
   .layout{padding:1.75rem 1.5rem 2rem}
-  .topbar{padding-left:max(1.5rem, calc((100% - 640px) / 2 + 1.5rem));padding-right:max(1.5rem, calc((100% - 640px) / 2 + 1.5rem))}
 }
 @media(min-width:900px){
-  .topbar{padding-left:max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem));padding-right:max(1.5rem, calc((100% - 1040px) / 2 + 1.5rem))}
-}
-@media(min-width:900px){
+  .top-in{max-width:1040px;padding-bottom:1rem}
   .layout{
-    max-width:1040px;display:grid;grid-template-columns:400px minmax(0,1fr);
-    column-gap:2rem;row-gap:1rem;align-items:start;
+    max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) 420px;
+    column-gap:2rem;align-items:start;
   }
-  .planner{grid-column:1;grid-row:1 / span 3;position:sticky;top:1.25rem}
-  .layout > .pane{grid-column:2}
 }
 .pane{min-width:0}
 
@@ -111,32 +103,23 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 }
 .eyebrow::before{content:'';width:14px;height:2px;background:var(--teal);border-radius:2px;display:block}
 
-/* ── PLANNER: MTA's "Plan a Trip" structure in the site's own components ── */
-.planner{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:0 .75rem .75rem}
-.planner-title{
-  margin:0 -.75rem .75rem;padding:.9rem .75rem .75rem;border-bottom:1px solid var(--rule);
-  font-family:var(--font-display);font-size:1.2rem;font-weight:800;line-height:1.2;color:var(--ink);
-}
+/* ── PLANNER: two station fields, the swap button and the departure time ── */
 .route{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6rem;row-gap:.5rem;align-items:center}
 .route-row{
-  grid-column:1;display:flex;align-items:center;gap:.6rem;min-height:44px;padding:0 .85rem;
+  grid-column:1;display:flex;align-items:center;gap:.6rem;min-height:44px;padding:0 .85rem;width:100%;
   background:var(--field);border-radius:6px;border:2px solid transparent;cursor:pointer;
-  transition:border-color .15s;
+  font-family:var(--font-body);text-align:left;color:var(--ink);transition:border-color .15s;
 }
-.route-row:focus-within{border-color:var(--teal)}
+.route-row:hover{border-color:var(--rule)}
+.route-row:focus-visible{outline:none;border-color:var(--teal)}
 /* At least as wide as "De", and wider when the word is (a browser translating
    the page turns it into "From"), so it never runs into the bar */
 .route-lbl{min-width:1.5rem;flex-shrink:0;white-space:nowrap;font-size:1.05rem;font-weight:700;color:var(--ink-light)}
 .route-bar{width:5px;height:20px;border-radius:2px;flex-shrink:0}
 .route-bar.o{background:var(--teal)}
 .route-bar.d{background:var(--accent)}
-.route-row select{
-  flex:1;min-width:0;padding:.55rem 0;border:none;background:transparent;outline:none;
-  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
-  appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;
-}
-.route-row select:invalid{color:var(--ink-light);font-weight:500}
-.route-row select option{background:var(--white);color:var(--ink);font-weight:500}
+.route-val{flex:1;min-width:0;padding:.55rem 0;font-size:1rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-val.empty{color:var(--ink-light);font-weight:500}
 .swap{
   grid-column:2;grid-row:1 / span 2;width:44px;height:44px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
@@ -190,6 +173,69 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .btn-now:hover{background:var(--teal);color:var(--on-teal)}
 .btn-now:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,208,199,.45)}
 
+/* Desktop: the stations side by side, the time on their right, the day and
+   hour controls opening underneath across the whole band */
+@media(min-width:900px){
+  .planner{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.5rem;align-items:center}
+  .route{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .route-row:nth-child(2){grid-column:3;grid-row:1}
+  .swap{grid-column:2;grid-row:1}
+  .swap svg{transform:rotate(90deg)}
+  .when{display:contents}
+  .when-btn{grid-column:2;grid-row:1;width:auto}
+  .when-panel{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;padding-top:.75rem}
+  .when-panel .pills{flex:1 1 auto}
+}
+
+/* ── STATION PICKER: a page of its own on phones, a window on wider screens ── */
+html.locked{overflow:hidden}
+.picker{
+  border:none;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:var(--paper);color:var(--ink);font-family:var(--font-body);
+}
+.picker[open]{display:flex;flex-direction:column}
+.picker::backdrop{background:rgba(0,0,0,.65)}
+@media(min-width:721px){
+  .picker{width:min(480px, calc(100vw - 2rem));height:min(680px, calc(100vh - 4rem));margin:auto;border:1px solid var(--rule);border-radius:8px}
+}
+.pk-head{flex:none;padding:.75rem 1rem .9rem;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:.8rem}
+.pk-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+.pk-back{
+  justify-self:start;display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 1rem 0 .6rem;
+  background:var(--white);border:1px solid var(--rule);border-radius:999px;cursor:pointer;
+  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--ink);
+}
+.pk-back:hover{border-color:var(--ink-light)}
+.pk-back:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
+.pk-title{font-size:1.2rem;font-weight:800;line-height:1.2;white-space:nowrap}
+.pk-search{
+  display:flex;align-items:center;gap:.6rem;min-height:46px;padding:0 .85rem;
+  background:var(--white);border:2px solid transparent;border-radius:8px;color:var(--ink-light);
+}
+.pk-search:focus-within{border-color:var(--teal)}
+.pk-search input{
+  flex:1;min-width:0;border:none;background:transparent;outline:none;padding:.5rem 0;
+  font-family:var(--font-body);font-size:1rem;font-weight:600;color:var(--ink);
+}
+.pk-search input::placeholder{color:var(--ink-light);font-weight:500}
+.pk-search input::-webkit-search-cancel-button{filter:invert(1)}
+.pk-body{flex:1;overflow-y:auto;padding:.5rem 1rem 2rem;overscroll-behavior:contain}
+.pk-h{font-size:1.15rem;font-weight:800;margin:1.1rem 0 .6rem}
+.pk-list{background:var(--white);border-radius:8px;overflow:hidden}
+.pk-item{
+  display:flex;align-items:center;gap:.7rem;width:100%;min-height:52px;padding:.6rem 1rem;
+  background:none;border:none;cursor:pointer;text-align:left;position:relative;
+  font-family:var(--font-body);font-size:1.05rem;font-weight:700;color:var(--ink);
+}
+.pk-item + .pk-item::before{content:'';position:absolute;top:0;left:1rem;right:0;height:1px;background:var(--rule)}
+.pk-item:hover{background:var(--field)}
+.pk-item:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--teal)}
+.pk-item .route-bar{height:22px}
+.pk-name{flex:1;min-width:0;text-wrap:balance}
+.pk-side{flex:none;display:flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--ink-light)}
+.pk-item[aria-current="true"] .pk-side{color:var(--teal-dark)}
+.pk-none{padding:1.5rem 0;text-align:center;color:var(--ink-light);font-size:.95rem}
+
 /* ── RESULTS ── */
 .results-empty{text-align:center;padding:2rem 1rem;color:var(--ink-light);font-size:.9rem}
 .results-note{font-size:.75rem;color:var(--ink-light);margin:0 0 .6rem .15rem;text-wrap:balance}
@@ -201,12 +247,14 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 .card{
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;
   column-gap:.75rem;row-gap:.55rem;padding:.85rem 1rem;
-  background:var(--white);border:1.5px solid transparent;border-radius:8px;cursor:pointer;
-  animation:fadeUp .22s ease both;transition:border-color .15s;
+  background:var(--white);border:none;border-radius:8px;cursor:pointer;
+  animation:fadeUp .22s ease both;transition:background .15s;
 }
-.card:hover{border-color:var(--rule)}
-.card.next{border-color:var(--teal-light)}
-.card:focus-visible{outline:none;border-color:var(--teal)}
+/* No outlines on the cards: hover and the train open on the right (desktop)
+   show as a lighter fill. Keyboard focus keeps its ring. */
+.card:hover{background:#22262b}
+.card.sel{background:var(--field)}
+.card:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .card:nth-child(2){animation-delay:40ms}
 .card:nth-child(3){animation-delay:80ms}
@@ -236,6 +284,8 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
 /* DELAY REPORTS */
 .cards.quiet .card{animation:none}
 .card.past{background:transparent;border:1.5px dashed var(--rule)}
+.card.past:hover{background:rgba(255,255,255,.03)}
+.card.past.sel{background:var(--white)}
 .card.past .trip-t{color:var(--ink-mid)}
 .card.past .rel{color:var(--ink-light)}
 .card.past .badge{background:var(--field);color:var(--ink-mid)}
@@ -245,20 +295,20 @@ body{font-family:var(--font-body);background:var(--paper);color:var(--ink);min-h
   font-size:.82rem;font-weight:500;line-height:1.35;color:var(--note-ink);text-wrap:balance;
 }
 .delay-note strong{color:#fff}
-.report-btn{
-  grid-column:1/-1;min-height:44px;padding:.6rem .9rem;
-  background:transparent;color:var(--ink);
-  font-family:var(--font-body);font-size:.9rem;font-weight:700;
-  border:1.5px solid var(--yellow);border-radius:6px;cursor:pointer;transition:background .15s;
-}
-.report-btn:hover{background:var(--note-bg)}
+/* Two answers side by side, "No pasó" and "Sí pasó", as pills */
 .report-ask{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.report-ask span{grid-column:1/-1;font-size:.9rem;font-weight:700;color:var(--ink)}
-.report-ask .report-btn{grid-column:auto}
+.report-pill{
+  min-height:44px;padding:.55rem .9rem;white-space:nowrap;
+  background:var(--field);color:var(--ink);border:none;border-radius:999px;cursor:pointer;
+  font-family:var(--font-body);font-size:.95rem;font-weight:700;transition:background .15s;
+}
+.report-pill:hover{background:#30353c}
+.report-pill.on{background:var(--yellow);color:#1f1503;opacity:1}
 .delay-note.soft{background:var(--field);border-left-color:var(--ink-light);color:var(--ink-mid)}
-.report-btn:disabled,.report-undo:disabled{opacity:.5;cursor:default}
+.report-pill:disabled,.report-undo:disabled{opacity:.5;cursor:default}
+.report-pill.on:disabled{opacity:1}
 .report-fail{grid-column:1/-1;font-size:.82rem;font-weight:500;color:var(--accent)}
-.report-btn:focus-visible,.report-undo:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(240,180,60,.45)}
+.report-pill:focus-visible,.report-undo:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(240,180,60,.45)}
 .report-undo{
   flex:none;min-height:44px;padding:0 .3rem;background:none;border:none;cursor:pointer;
   font-family:var(--font-body);font-size:.82rem;font-weight:700;color:var(--note-ink);text-decoration:underline;
@@ -469,128 +519,73 @@ footer{
 .s1{animation:steam 2s ease-in-out infinite}
 .s2{animation:steam 2s ease-in-out infinite .4s}
 .s3{animation:steam 2s ease-in-out infinite .8s}
-/* ── DETAIL OVERLAY ── */
-.detail-overlay{
-  position:fixed;inset:0;z-index:500;
-  background:rgba(0,0,0,.6);
-  display:flex;align-items:stretch;justify-content:flex-end;
-  animation:fadeOverlay .2s ease;
+/* ── TRAIN DETAIL: a page of its own on phones, the right column on desktop ── */
+.detail[hidden]{display:none}
+.detail{
+  position:fixed;inset:0;z-index:500;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--white);animation:slideUp .25s cubic-bezier(.22,1,.36,1);
 }
-.detail-overlay[hidden]{display:none}
-@keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.d-map{position:relative;height:210px;background:#15181c}
+.d-map svg{display:block;width:100%;height:100%}
+.d-map text{font-family:var(--font-body);font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#15181c;stroke-width:4px;stroke-linejoin:round}
+.d-btn{
+  position:absolute;top:.75rem;width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:rgba(16,18,20,.88);border:1px solid var(--rule);color:var(--ink);
+}
+.d-btn:hover{border-color:var(--ink-light)}
+.d-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal)}
+.d-back{left:.75rem}
+.d-share{right:.75rem;color:var(--teal)}
+.d-sheet{position:relative;margin-top:-8px;background:var(--white);border-radius:8px 8px 0 0;padding:1.2rem 1rem 2rem}
+.d-title{font-size:1.4rem;font-weight:800;line-height:1.25;color:var(--ink);text-wrap:balance}
+.d-title .nw{white-space:nowrap}
+.d-tbar{display:inline-block;width:6px;height:1.15em;border-radius:2px;background:var(--accent);vertical-align:-.17em;margin-right:.3rem}
+.d-sub{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;margin-top:.35rem;font-size:1.05rem;font-weight:600;color:var(--ink-mid)}
+.d-sub .rel{flex:none}
+.d-h{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;margin:1.5rem 0 .65rem}
+.d-h h3{font-size:1.2rem;font-weight:800;color:var(--ink)}
+.d-h span{font-size:.9rem;font-weight:600;color:var(--ink-light)}
+.d-train{background:var(--field);border-radius:6px;padding:.7rem .9rem;font-size:1rem;font-weight:700;color:var(--ink-mid);line-height:1.4}
+.d-train .nw{white-space:nowrap}
+.d-train .d-tbar{background:var(--line)}
 
-.detail-panel{
-  width:min(560px,100vw);
-  background:var(--white);
-  display:flex;flex-direction:column;
-  box-shadow:-8px 0 40px rgba(0,0,0,.18);
-  animation:slideIn .25s cubic-bezier(.22,1,.36,1);
-  overflow:hidden;
+/* The trip: time, dot on the line, station */
+.d-stops{margin-top:1rem}
+.d-row{display:grid;grid-template-columns:3.9rem 22px minmax(0,1fr);column-gap:.7rem;align-items:center;min-height:44px}
+.d-time{font-size:1.1rem;font-weight:700;color:var(--ink-light);white-space:nowrap}
+.d-rail{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center}
+.d-rail::before{content:'';position:absolute;left:50%;width:4px;margin-left:-2px;top:0;bottom:0;background:var(--line)}
+.d-row.first .d-rail::before{top:50%}
+.d-row.last .d-rail::before{bottom:50%}
+.d-dot{position:relative;width:18px;height:18px;border-radius:50%;background:var(--line);border:3px solid var(--white)}
+.d-row.first .d-dot{background:var(--teal)}
+.d-row.last .d-dot{background:var(--accent)}
+.d-row.mid .d-dot{width:12px;height:12px;border-width:2px;background:var(--white);border-color:var(--line)}
+.d-name{font-size:1.15rem;font-weight:800;color:var(--ink);padding:.4rem 0;text-wrap:balance}
+.d-row.mid .d-name{font-size:.95rem;font-weight:500;color:var(--ink-mid)}
+.d-row.mid .d-time{font-size:.95rem;font-weight:600}
+.d-row.gap .d-rail::before{background:none;border-left:4px dotted var(--line);width:0;margin-left:-2px}
+.d-more{
+  display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.3rem 0;
+  background:none;border:none;cursor:pointer;text-align:left;
+  font-family:var(--font-body);font-size:1rem;font-weight:700;color:var(--teal-dark);
 }
-@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+.d-more svg{flex:none;transition:transform .2s}
+.d-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.d-more:focus-visible{outline:none;box-shadow:0 0 0 3px var(--teal);border-radius:4px}
+.d-plain{font-size:1rem;font-weight:600;color:var(--ink-light)}
 
-/* DETAIL HEADER */
-.detail-header{
-  background:#0b0d0f;
-  padding:.85rem 1.2rem;
-  display:flex;align-items:center;gap:.8rem;
-  border-bottom:3px solid var(--teal);
-  box-shadow:0 2px 8px rgba(0,0,0,.06);
-  flex-shrink:0;
-  flex-wrap:wrap;
-  gap:.6rem;
+@media(min-width:900px){
+  .detail{
+    position:sticky;top:1.25rem;inset:auto;z-index:auto;animation:none;
+    max-height:calc(100vh - 2.5rem);border-radius:8px;grid-column:2;
+  }
+  .d-map{height:170px}
+  .d-back{display:none}
+  .d-sheet{margin-top:0;border-radius:0}
 }
-.detail-back{
-  display:flex;align-items:center;gap:.3rem;
-  background:transparent;border:1.5px solid var(--ink-light);
-  border-radius:6px;padding:.35rem .7rem;
-  color:var(--ink);font-family:var(--font-body);font-size:.75rem;font-weight:600;
-  cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;
-}
-/* The bar is near black, so everything on it is light (contrast in the commit message). */
-.detail-back:hover{background:var(--ink);color:#0b0d0f}
-.detail-back:focus{outline:none;box-shadow:0 0 0 3px var(--teal)}
-.detail-title-wrap{flex:1;min-width:0}
-.detail-title{
-  font-family:var(--font-display);font-size:1rem;letter-spacing:1px;font-weight:800;
-  color:var(--ink);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.detail-subtitle{font-size:.65rem;color:var(--ink-mid);margin-top:2px;letter-spacing:.4px}
-
-/* VIEW TOGGLE */
-.view-toggle{
-  display:flex;gap:2px;
-  background:rgba(255,255,255,.08);
-  border-radius:7px;padding:3px;flex-shrink:0;
-}
-.view-btn{
-  display:flex;align-items:center;gap:.35rem;
-  padding:.38rem .65rem;border:none;border-radius:5px;
-  background:transparent;color:#6a9aaa;
-  font-family:var(--font-body);font-size:.72rem;font-weight:600;letter-spacing:.3px;
-  cursor:pointer;transition:all .15s;white-space:nowrap;
-}
-.view-btn.active{background:var(--teal);color:var(--on-teal)}
-.view-btn:focus{outline:none;box-shadow:0 0 0 3px rgba(0,155,155,.3)}
-
-/* DETAIL BODY */
-.detail-body{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
-
-/* TIMELINE */
-.timeline-wrap{padding:1.5rem 1.8rem;position:relative}
-.timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:2.5rem}
-
-/* continuous rail */
-.timeline::before{
-  content:'';position:absolute;
-  left:calc(2.5rem + 10px);top:14px;bottom:14px;
-  width:4px;background:var(--rule);border-radius:4px;z-index:0;
-}
-
-.tl-row{
-  display:grid;grid-template-columns:auto 1fr;
-  align-items:center;gap:.9rem;
-  position:relative;z-index:2;min-height:52px;
-}
-
-/* segment overlay on rail */
-.tl-seg{
-  position:absolute;
-  left:calc(2.5rem + 10px);
-  width:4px;background:var(--teal);
-  z-index:1;transform:translateX(-50%);margin-left:2px;
-  pointer-events:none;
-}
-
-.tl-dot{
-  width:22px;height:22px;border-radius:50%;
-  border:2.5px solid var(--rule);background:var(--white);
-  flex-shrink:0;z-index:3;position:relative;transition:all .15s;
-}
-.tl-dot.origin{background:var(--teal);border-color:var(--teal-dark);width:26px;height:26px;margin-left:-2px;box-shadow:0 0 0 4px rgba(0,155,155,.15)}
-.tl-dot.dest{background:var(--accent);border-color:var(--accent);width:26px;height:26px;margin-left:-2px;box-shadow:0 0 0 4px rgba(224,90,32,.12)}
-.tl-dot.stop{background:var(--teal-xlight);border-color:var(--teal)}
-.tl-dot.skipped{opacity:.3}
-
-.tl-info{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.35rem 0}
-.tl-name{font-size:.85rem;font-weight:500;color:var(--ink-mid)}
-.tl-name.origin{font-weight:700;color:var(--teal-dark)}
-.tl-name.dest{font-weight:700;color:var(--accent)}
-.tl-name.skipped{color:var(--ink-light);font-weight:400;font-size:.78rem}
-.tl-time{
-  font-family:var(--font-display);font-size:1.05rem;font-weight:700;letter-spacing:.5px;
-  color:var(--teal-dark);white-space:nowrap;
-}
-.tl-time.origin{color:var(--teal);font-size:1.2rem}
-.tl-time.dest{color:var(--accent);font-size:1.2rem}
-.tl-time.skipped{display:none}
-
-.tl-tag{
-  font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;
-  padding:.1rem .4rem;border-radius:20px;margin-left:.4rem;
-}
-.tl-tag.o{background:var(--teal-xlight);color:var(--teal-dark)}
-.tl-tag.d{background:#3a2216;color:var(--accent)}
 
 /* CANVAS MAP */
 #route-canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
@@ -617,17 +612,63 @@ footer{
 
 <a href="#main" class="skip">Ir al contenido principal</a>
 
-<!-- TOP BAR -->
-<header class="topbar" role="banner" style="position:relative">
-  <div class="topbar-left">
-    <div class="brand">
-      <div class="brand-name">Tren Urquiza Horarios</div>
-      <div class="brand-sub">Ramal B · Buenos Aires</div>
+<!-- TOP: the site's name and the trip picker, one band -->
+<header class="top" role="banner">
+  <div class="top-in">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-name">Tren Urquiza Horarios</div>
+      </div>
+      <div class="topbar-right">
+        <div class="clock" id="clock" aria-live="polite" aria-label="Hora actual"></div>
+        <div class="dateline" id="dateline"></div>
+      </div>
     </div>
-  </div>
-  <div class="topbar-right">
-    <div class="clock" id="clock" aria-live="polite" aria-label="Hora actual"></div>
-    <div class="dateline" id="dateline"></div>
+
+    <!-- PLANNER -->
+    <section class="planner" role="search" aria-label="Planificá tu viaje">
+      <div class="route">
+        <button type="button" class="route-row" id="orig-btn" data-pick="orig">
+          <span class="route-lbl" aria-hidden="true">Desde</span>
+          <span class="route-bar o" aria-hidden="true"></span>
+          <span class="route-val empty" id="orig-val">Elegí estación</span>
+        </button>
+        <button type="button" class="route-row" id="dest-btn" data-pick="dest">
+          <span class="route-lbl" aria-hidden="true">Hasta</span>
+          <span class="route-bar d" aria-hidden="true"></span>
+          <span class="route-val empty" id="dest-val">Elegí estación</span>
+        </button>
+        <button type="button" class="swap" id="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M7 18V4M3 8l4-4 4 4M15 4v14M11 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="when">
+        <button type="button" class="when-btn" id="when-btn" aria-expanded="false" aria-controls="when-panel">
+          <span class="when-now">Salir <span id="when-label">ahora</span></span>
+          <svg class="when-chev" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="when-panel" id="when-panel" hidden>
+          <div class="pills" role="group" aria-label="Tipo de día">
+            <button type="button" class="pill" data-day="weekday" aria-pressed="false">Lunes a viernes</button>
+            <button type="button" class="pill" data-day="saturday" aria-pressed="false">Sábado</button>
+            <button type="button" class="pill" data-day="sunday" aria-pressed="false">Domingo y feriado</button>
+          </div>
+          <div class="when-row">
+            <label class="time-field">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 5v4.5l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input type="time" id="ttime" step="60" aria-label="Hora de salida"/>
+            </label>
+            <button type="button" class="btn-now" id="now-btn">Ahora</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </header>
 
@@ -635,117 +676,64 @@ footer{
 <!-- LAYOUT -->
 <main class="layout" id="main">
 
-  <!-- PLANNER -->
-  <section class="planner" role="search" aria-labelledby="planner-title">
-    <h2 class="planner-title" id="planner-title">Planificá tu viaje</h2>
-    <div class="route">
-      <label class="route-row">
-        <span class="route-lbl" aria-hidden="true">Desde</span>
-        <span class="route-bar o" aria-hidden="true"></span>
-        <select id="orig" aria-label="Origen" required><option value="" disabled hidden selected>Elegí estación</option></select>
-      </label>
-      <label class="route-row">
-        <span class="route-lbl" aria-hidden="true">Hasta</span>
-        <span class="route-bar d" aria-hidden="true"></span>
-        <select id="dest" aria-label="Destino" required><option value="" disabled hidden selected>Elegí estación</option></select>
-      </label>
-      <button type="button" class="swap" id="swap" aria-label="Intercambiar origen y destino" title="Intercambiar">
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-          <path d="M7 18V4M3 8l4-4 4 4M15 4v14M11 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-    </div>
+  <div class="col">
+    <!-- RESULTS -->
+    <section class="pane" id="results" aria-live="polite" aria-label="Resultados">
+      <div class="results-empty">
+        <p>Elegí origen y destino.</p>
+      </div>
+    </section>
+    <div id="report-live" class="sr-only" role="status"></div>
 
-    <div class="when">
-      <button type="button" class="when-btn" id="when-btn" aria-expanded="false" aria-controls="when-panel">
-        <span class="when-now">Salir <span id="when-label">ahora</span></span>
-        <svg class="when-chev" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="when-panel" id="when-panel" hidden>
-        <div class="pills" role="group" aria-label="Tipo de día">
-          <button type="button" class="pill" data-day="weekday" aria-pressed="false">Lunes a viernes</button>
-          <button type="button" class="pill" data-day="saturday" aria-pressed="false">Sábado</button>
-          <button type="button" class="pill" data-day="sunday" aria-pressed="false">Domingo y feriado</button>
-        </div>
-        <div class="when-row">
-          <label class="time-field">
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M9 5v4.5l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <input type="time" id="ttime" step="60" aria-label="Hora de salida"/>
-          </label>
-          <button type="button" class="btn-now" id="now-btn">Ahora</button>
-        </div>
+    <!-- SHARE: shown once there are results on screen -->
+    <div class="pane share">
+      <div class="eyebrow">Compartir</div>
+      <div class="footer-links">
+        <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar">WhatsApp</a>
+        <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar">X (Twitter)</a>
       </div>
     </div>
-  </section>
 
-  <!-- RESULTS -->
-  <section class="pane" id="results" aria-live="polite" aria-label="Resultados">
-    <div class="results-empty">
-      <p>Elegí origen y destino.</p>
-    </div>
-  </section>
-  <div id="report-live" class="sr-only" role="status"></div>
-
-  <!-- SHARE: shown once there are results on screen -->
-  <div class="pane share">
-    <div class="eyebrow">Compartir</div>
-    <div class="footer-links">
-      <a class="footer-pill" data-share="whatsapp" target="_blank" rel="noopener" href="https://wa.me/?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.%20https%3A%2F%2Ftrenurquizahorarios.ar">WhatsApp</a>
-      <a class="footer-pill" data-share="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Horarios%20del%20Tren%20Urquiza.%20Eleg%C3%ADs%20dos%20estaciones%20y%20te%20muestra%20los%20pr%C3%B3ximos%20trenes.&url=https%3A%2F%2Ftrenurquizahorarios.ar">X (Twitter)</a>
+    <!-- INFO -->
+    <div class="pane">
+      <div class="info-box" role="note">
+        Horarios vigentes desde el <strong>2 de marzo 2026</strong>.<br>
+        Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" style="color:inherit">metrovias.com.ar</a></strong> · <strong>0800-555-1616</strong>
+      </div>
     </div>
   </div>
 
-  <!-- INFO -->
-  <div class="pane">
-    <div class="info-box" role="note">
-      Horarios vigentes desde el <strong>2 de marzo 2026</strong>.<br>
-      Verificá en <strong><a href="https://www.metrovias.com.ar" target="_blank" rel="noopener" style="color:inherit">metrovias.com.ar</a></strong> · <strong>0800-555-1616</strong>
-    </div>
-  </div>
+  <!-- ── TRAIN DETAIL: a page on phones, the right column on desktop ── -->
+  <aside id="detail" class="detail" aria-label="Detalle del tren" hidden>
+    <div class="d-map" id="d-map"></div>
+    <button type="button" class="d-btn d-back" id="detail-back" aria-label="Volver a los trenes">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M13.5 4.5 7 11l6.5 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="d-btn d-share" id="detail-share" aria-label="Compartir este tren">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 12.5V2.5M6.5 6 10 2.5 13.5 6M6 9H4.5v8.5h11V9H14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="d-sheet" id="d-sheet"></div>
+  </aside>
 
 </main>
 
-<!-- ── DETAIL OVERLAY ── -->
-<div id="detail-overlay" class="detail-overlay" aria-modal="true" role="dialog" aria-label="Detalle del servicio" hidden>
-  <div class="detail-panel">
-
-    <!-- Header -->
-    <div class="detail-header">
-      <button class="detail-back" id="detail-back" aria-label="Volver a resultados">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Volver
+<!-- ── STATION PICKER ── -->
+<dialog class="picker" id="picker" aria-labelledby="pk-title">
+  <div class="pk-head">
+    <div class="pk-top">
+      <button type="button" class="pk-back" id="pk-back">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Atrás
       </button>
-      <div class="detail-title-wrap">
-        <div class="detail-title" id="detail-title"></div>
-        <div class="detail-subtitle" id="detail-subtitle"></div>
-      </div>
-<!-- view toggle removed -->
+      <h2 class="pk-title" id="pk-title">Origen</h2>
     </div>
-
-    <!-- Diagram view -->
-    <div class="detail-body" id="view-diagram">
-      <div class="timeline-wrap">
-        <div class="timeline" id="timeline"></div>
-      </div>
-    </div>
-
-    <!-- Map view -->
-    <!-- MAP VIEW TEMPORARILY HIDDEN
-    <div class="detail-body" id="view-map" style="display:none;padding:0;overflow:hidden;position:relative">
-      <canvas id="route-canvas"></canvas>
-      <div class="map-controls">
-        <button class="map-ctrl-btn" id="zoom-in" aria-label="Acercar">+</button>
-        <button class="map-ctrl-btn" id="zoom-out" aria-label="Alejar">−</button>
-        <button class="map-ctrl-btn" id="zoom-reset" aria-label="Centrar ruta" title="Centrar">⊙</button>
-      </div>
-    </div>
-    -->
-
+    <label class="pk-search">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" stroke="currentColor" stroke-width="2.2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input type="search" id="pk-q" placeholder="Buscar" autocomplete="off" enterkeyhint="search" aria-label="Buscar estación"/>
+    </label>
   </div>
-</div>
+  <div class="pk-body" id="pk-body"></div>
+</dialog>
 
 
 <footer>
@@ -1076,6 +1064,9 @@ function trainStatus(key, toLacroze){
   };
 }
 
+// Whether anyone said "No pasó" about a train, at any station
+const rsHadNo = key => Reports.forTrain(key).some(r=>r.k!=='yes');
+
 // The line under a card. t is the train as listed at station o.
 function delayNote(t, o, toLacroze){
   const s=trainStatus(t.key, toLacroze);
@@ -1084,7 +1075,10 @@ function delayNote(t, o, toLacroze){
   const who=s.riders===1?'1 pasajero':s.riders+' pasajeros';
   const nowM=toM(nowStr());
   let text;
-  if(s.yes){
+  if(s.yes && !s.nos.length && !s.gone(o) && !rsHadNo(t.key)){
+    // Only "Sí pasó" answers, from a station before this one: it is on its way, nobody said it was late
+    text=`Avisaron que pasó por ${ST[s.yes.st]} a las ${fmM(s.clock(s.yes.ts))}.`;
+  }else if(s.yes){
     const at=s.clock(s.yes.ts), late=Math.max(0, at-s.sched(s.yes.st));
     if(s.gone(o)){
       text=`Ya pasó por ${ST[s.yes.st]} a las ${fmM(at)}.`;
@@ -1115,17 +1109,19 @@ function delayNote(t, o, toLacroze){
 function reportAsk(t, o, toLacroze, late){
   const s=trainStatus(t.key, toLacroze), mine=Reports.mine(t.key);
   if(late<=REPORT_AFTER || mine.yes || (s && s.gone(o))) return '';
-  const btn=(k,label)=>`<button type="button" class="report-btn" data-report="${k}" data-train="${t.key}">${label}</button>`;
-  if(!s) return btn('no','Avisar que no pasó');
-  if(mine.no) return btn('yes','Avisar que ya pasó');
-  return `<div class="report-ask"><span>¿Ya pasó este tren?</span>${btn('no','Todavía no')}${btn('yes','Ya pasó')}</div>`;
+  // Both answers are always there. One this phone already gave stays lit and cannot be sent twice.
+  const btn=(k,label)=>mine[k]
+    ? `<button type="button" class="report-pill on" aria-pressed="true" disabled>${label}</button>`
+    : `<button type="button" class="report-pill" data-report="${k}" data-train="${t.key}">${label}</button>`;
+  return `<div class="report-ask" role="group" aria-label="¿Pasó el tren de las ${fmM(t.depO)}?">${btn('no','No pasó')}${btn('yes','Sí pasó')}</div>`;
 }
 
 // Keeps the live list, the waits and the report ages current while the page stays open
 function liveRefresh(){
   if(!S.isNow || S.orig===null || S.dest===null) return;
   if(document.visibilityState!=='visible') return;
-  if(!document.getElementById('detail-overlay').hidden) return;
+  if(detailOpen && !WIDE.matches) return;   // a phone showing one train's page
+  if(document.getElementById('picker').open) return;
   const a=document.activeElement;
   if(a && a.tagName==='INPUT') return;
   Reports.load().then(()=>{ resetToNow(); doSearch(true); });
@@ -1142,25 +1138,104 @@ function tick(){
     `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ── SELECTS ───────────────────────────────────────────────────────────────────
-function populateSelects(){
-  ['orig','dest'].forEach(id=>{
-    const s=document.getElementById(id);
-    // Listed from Federico Lacroze out to General Lemos; the value stays the station's index
-    for(let i=ST.length-1;i>=0;i--) s.add(new Option(ST[i],i));
+// ── STATIONS ──────────────────────────────────────────────────────────────────
+// Sets both ends of the trip, shows them in the two fields and lists the trains
+function setRoute(o, d){
+  S.orig=o; S.dest=d;
+  [['orig',o,'Origen'],['dest',d,'Destino']].forEach(([id,v,name])=>{
+    const val=document.getElementById(id+'-val');
+    val.textContent = v===null ? 'Elegí estación' : ST[v];
+    val.classList.toggle('empty', v===null);
+    document.getElementById(id+'-btn').setAttribute('aria-label', `${name}: ${v===null?'sin elegir':ST[v]}. Cambiar`);
   });
+  doSearch();
 }
 
-// ── MAP ───────────────────────────────────────────────────────────────────────
-// renderMap removed — station map UI removed
-function renderMap(){}
-function syncFromSelects(){
-  const ov=document.getElementById('orig').value;
-  const dv=document.getElementById('dest').value;
-  S.orig=ov===''?null:parseInt(ov);
-  S.dest=dv===''?null:parseInt(dv);
-  if(S.orig!==null&&S.dest!==null) doSearch();
+// Stations picked lately, most recent first, kept on this phone
+const Recent = {
+  KEY:'tu_recent',
+  get(){ try{ return (JSON.parse(localStorage.getItem(this.KEY))||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<ST.length); }catch(e){ return []; } },
+  add(i){ const l=[i,...this.get().filter(x=>x!==i)].slice(0,4); try{ localStorage.setItem(this.KEY,JSON.stringify(l)); }catch(e){} }
+};
+
+// ── STATION PICKER ────────────────────────────────────────────────────────────
+// A page of its own on phones, a window on wider screens. which: 'orig' or 'dest'.
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,]/g,'');
+const CLOCK_ICON='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3.5 11a7.5 7.5 0 1 0 2.2-5.3M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7v4.3l2.8 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const CHECK_ICON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let pickFor='orig';
+
+function pickerList(){
+  const q=fold(document.getElementById('pk-q').value.trim());
+  const cur = pickFor==='orig' ? S.orig : S.dest;
+  const other = pickFor==='orig' ? S.dest : S.orig;
+  const bar = pickFor==='orig' ? 'o' : 'd';
+  const item = (i, side) => {
+    let right = side||'';
+    if(i===cur) right = CHECK_ICON;
+    else if(i===other) right = pickFor==='orig' ? 'Hasta' : 'Desde';
+    return `<button type="button" class="pk-item" data-st="${i}"${i===cur?' aria-current="true"':''}>
+      <span class="route-bar ${bar}" aria-hidden="true"></span><span class="pk-name">${ST[i]}</span>
+      <span class="pk-side">${right}</span></button>`;
+  };
+  // Listed from Federico Lacroze out to General Lemos, as the line runs on the map
+  const all=[]; for(let i=ST.length-1;i>=0;i--) all.push(i);
+  let html='';
+  if(q){
+    const hits=all.filter(i=>fold(ST[i]).includes(q));
+    html = hits.length ? `<div class="pk-list" style="margin-top:.75rem">${hits.map(i=>item(i)).join('')}</div>`
+                       : '<p class="pk-none">No hay estaciones con ese nombre.</p>';
+  }else{
+    const rec=Recent.get();
+    if(rec.length) html+=`<h3 class="pk-h">Recientes</h3><div class="pk-list">${rec.map(i=>item(i, CLOCK_ICON)).join('')}</div>`;
+    html+=`<h3 class="pk-h">Todas las estaciones</h3><div class="pk-list">${all.map(i=>item(i)).join('')}</div>`;
+  }
+  document.getElementById('pk-body').innerHTML=html;
 }
+
+function openPicker(which){
+  pickFor=which;
+  const dlg=document.getElementById('picker');
+  document.getElementById('pk-title').textContent = which==='orig' ? 'Origen' : 'Destino';
+  document.getElementById('pk-q').value='';
+  pickerList();
+  dlg.showModal();
+  document.getElementById('pk-body').scrollTop=0;
+  document.documentElement.classList.add('locked');
+  pushLayer(()=>{ dlg.close(); });
+}
+
+// Picking the station already in the other field swaps the two
+function pickStation(i){
+  Recent.add(i);
+  const which=pickFor;
+  let o=S.orig, d=S.dest;
+  if(which==='orig'){ if(i===d) d=o; o=i; } else { if(i===o) o=d; d=i; }
+  popLayer();
+  setRoute(o, d);
+  document.getElementById(which+'-btn').focus();
+}
+
+// ── BACK BUTTON ───────────────────────────────────────────────────────────────
+// The picker and a train's page each add a step to the browser's history, so the
+// phone's back button or gesture closes them instead of leaving the site.
+let layerClose=null;
+function pushLayer(close){
+  if(layerClose) return;
+  layerClose=close;
+  history.pushState({tuLayer:1}, '');
+}
+// Closes it at once (so focus can move back), then drops the history step
+function popLayer(){
+  if(!layerClose) return;
+  const c=layerClose; layerClose=null; c();
+  if(history.state && history.state.tuLayer) history.back();
+}
+// A reload keeps the step a page had added; nothing is open after one
+if(history.state && history.state.tuLayer) history.replaceState(null, '');
+window.addEventListener('popstate', ()=>{
+  if(layerClose){ const c=layerClose; layerClose=null; c(); }
+});
 
 // ── SEARCH ────────────────────────────────────────────────────────────────────
 function doSearch(quiet){
@@ -1174,10 +1249,12 @@ function doSearch(quiet){
 
   if(o===null||d===null){
     panel.innerHTML='<div class="results-empty"><p>Elegí origen y destino.</p></div>';
+    sel=null; syncDetail();
     return;
   }
   if(o===d){
     panel.innerHTML='<div class="results-empty"><p>Origen y destino deben ser diferentes.</p></div>';
+    sel=null; syncDetail();
     return;
   }
 
@@ -1211,13 +1288,15 @@ function doSearch(quiet){
   // The train right behind one reported late may be held up by it
   const behind = t => {
     const prev=all[all.indexOf(t)-1];
-    if(!prev || !trainStatus(prev.key, toLacroze)) return '';
+    // A train only riders saw pass ("Sí pasó") is not reported late
+    if(!prev || !trainStatus(prev.key, toLacroze) || !rsHadNo(prev.key)) return '';
     return `<div class="delay-note soft"><span>El tren de las ${fmM(prev.depO)} fue reportado con demora y puede atrasar a este.</span></div>`;
   };
 
   const noMore='🚫 No hay más trenes en ese horario.<br>El servicio reinicia a la madrugada.';
   if(!trains.length && !past.length){
     panel.innerHTML=`<div class="no-trains" role="alert">${noMore}</div>`;
+    sel=null; syncDetail();
     return;
   }
 
@@ -1273,18 +1352,24 @@ function doSearch(quiet){
   // A new search asks the store again, so a rider sees reports made since the last look
   if(live && !quiet && Reports.stale()) Reports.load().then(()=>doSearch(true));
 
-  // Attach click listeners to cards
+  // A tap on a card opens that train: its own page on a phone, the right column on desktop
+  const cardTrain = card => ({ depO:+card.dataset.dep, arrD:+card.dataset.arr, dur:+card.dataset.dur, key:card.dataset.key });
   panel.querySelectorAll('.card').forEach(card=>{
-    const handler = ()=>{
-      openDetail({
-        depO: parseInt(card.dataset.dep),
-        arrD: parseInt(card.dataset.arr),
-        dur:  parseInt(card.dataset.dur)
-      });
-    };
+    const handler = ()=>openTrain(cardTrain(card));
     card.addEventListener('click', handler);
-    card.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handler(); }});
+    card.addEventListener('keydown', e=>{ if(e.target!==card) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handler(); }});
   });
+
+  // Desktop keeps a train open on the right: the one picked, while it is still
+  // listed, or else the next one to leave
+  const cards=[...panel.querySelectorAll('.card')];
+  if(!cards.length){ sel=null; }
+  else if(!sel || !cards.some(c=>c.dataset.key===sel.key)){
+    if(!detailOpen) sel=cardTrain(panel.querySelector('.card:not(.past)') || cards[0]);
+  }else{
+    sel=cardTrain(cards.find(c=>c.dataset.key===sel.key));
+  }
+  syncDetail();
 }
 
 // ── STATION COORDINATES (approximate, Buenos Aires GBA) ──────────────────────
@@ -1315,111 +1400,131 @@ const COORDS = [
   [-58.42775, -34.53167], // Federico Lacroze
 ];
 
-// ── DETAIL VIEW ───────────────────────────────────────────────────────────────
-let activeDetail = null; // { depO, arrD, dur, orig, dest, toLacroze }
+// ── TRAIN DETAIL ──────────────────────────────────────────────────────────────
+// A phone opens a train on a page of its own. From 900px the train sits in the
+// right column, always showing one: the one tapped, or the next to leave.
+const WIDE = matchMedia('(min-width:900px)');
+let sel = null;         // the train shown: {depO, arrD, dur, key}
+let detailOpen = false; // its page is open on a phone
+let stopsOpen = false;  // the stations in between are listed
 
-function openDetail(trainData){
-  activeDetail = trainData;
-  const overlay = document.getElementById('detail-overlay');
-  const o = S.orig, d = S.dest;
-  const toLacroze = o < d;
-  const minR = Math.min(o,d), maxR = Math.max(o,d);
+function lockScroll(){
+  const phonePage = !WIDE.matches && detailOpen;
+  document.documentElement.classList.toggle('locked', phonePage || document.getElementById('picker').open);
+}
 
-  // Header
-  document.getElementById('detail-title').textContent =
-    `${fmM(trainData.depO)} → ${fmM(trainData.arrD)}`;
-  document.getElementById('detail-subtitle').textContent =
-    `${ST[o]} → ${ST[d]} · ${trainData.dur} min de viaje`;
-
-  // Build timeline
-  buildTimeline(trainData, o, d, toLacroze, minR, maxR);
-
-  // Show diagram view by default
-  switchView('diagram');
-
-  overlay.hidden = false;
+function openTrain(t){
+  sel=t; stopsOpen=false;
+  if(WIDE.matches){ syncDetail(); return; }
+  detailOpen=true;
+  syncDetail();
+  document.getElementById('detail').scrollTop=0;
   document.getElementById('detail-back').focus();
-
-  // Trap scroll on body
-  document.body.style.overflow = 'hidden';
+  pushLayer(closeTrain);
 }
 
-function closeDetail(){
-  document.getElementById('detail-overlay').hidden = true;
-  document.body.style.overflow = '';
-  activeDetail = null;
+function closeTrain(){
+  detailOpen=false;
+  syncDetail();
+  const card=[...document.querySelectorAll('#results .card')].find(c=>sel && c.dataset.key===sel.key);
+  if(card) card.focus();
 }
 
-function switchView(v){
-  const dView = document.getElementById('view-diagram');
-  if(dView) dView.style.display = '';
+function syncDetail(){
+  const el=document.getElementById('detail');
+  const show = !!sel && S.orig!==null && S.dest!==null && (WIDE.matches || detailOpen);
+  el.hidden=!show;
+  // On a phone it covers the page, so it is a dialog; on desktop a column beside the list
+  if(WIDE.matches){ el.removeAttribute('role'); el.removeAttribute('aria-modal'); }
+  else { el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); }
+  if(show) renderDetail();
+  document.querySelectorAll('#results .card').forEach(c=>c.classList.toggle('sel', WIDE.matches && !!sel && c.dataset.key===sel.key));
+  lockScroll();
 }
 
-// ── TIMELINE ─────────────────────────────────────────────────────────────────
-function buildTimeline(train, orig, dest, toLacroze, minR, maxR){
-  const tl = document.getElementById('timeline');
-  tl.innerHTML = '';
-  const ROW_H = 52;
+// The whole line, drawn from the stations' real positions, with the trip on it
+function routeMap(o, d){
+  const W=360, H=170, P=30;
+  const xs=STATION_AT.map(([lat,lng])=>lng*Math.cos(lat*Math.PI/180)), ys=STATION_AT.map(([lat])=>-lat);
+  const x0=Math.min(...xs), y0=Math.min(...ys);
+  const k=Math.min((W-2*P)/(Math.max(...xs)-x0), (H-2*P)/(Math.max(...ys)-y0));
+  const ox=(W-(Math.max(...xs)-x0)*k)/2, oy=(H-(Math.max(...ys)-y0)*k)/2;
+  const pt=i=>[+(ox+(xs[i]-x0)*k).toFixed(1), +(oy+(ys[i]-y0)*k).toFixed(1)];
+  const line=ids=>ids.map(i=>pt(i).join(',')).join(' ');
+  const lo=Math.min(o,d), hi=Math.max(o,d), trip=[], all=[];
+  for(let i=0;i<ST.length;i++){ all.push(i); if(i>=lo&&i<=hi) trip.push(i); }
+  const label=(i, below)=>{
+    const [x,y]=pt(i), left=x<W/2;
+    return `<text x="${left?x+10:x-10}" y="${below?y+22:y-12}" text-anchor="${left?'start':'end'}">${ST[i]}</text>`;
+  };
+  const dots=trip.filter(i=>i!==o&&i!==d).map(i=>{ const [x,y]=pt(i); return `<circle cx="${x}" cy="${y}" r="2.6" fill="#15181c" stroke="#e07820" stroke-width="1.6"/>`; }).join('');
+  const [ax,ay]=pt(o), [bx,by]=pt(d);
+  // The origin's name above its dot, the destination's below, so neighbours never overlap
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Recorrido de ${ST[o]} a ${ST[d]} en la línea Urquiza">
+    <polyline points="${line(all)}" fill="none" stroke="#3a4048" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${line(trip)}" fill="none" stroke="#e07820" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dots}
+    <circle cx="${ax}" cy="${ay}" r="7" fill="#3fd0c7" stroke="#15181c" stroke-width="3"/>
+    <circle cx="${bx}" cy="${by}" r="7" fill="#ff8f57" stroke="#15181c" stroke-width="3"/>
+    ${label(o,false)}${label(d,true)}
+  </svg>`;
+}
 
-  // Build per-stop arrival times for ALL stations
-  // Travel time from base terminus to each station
-  const stopsInRange = [];
-  for(let i = minR; i <= maxR; i++){
-    const mFromBase = toLacroze ? TM_LM[i] : TM_LC[i];
-    const mFromOrig = toLacroze ? TM_LM[orig] : TM_LC[orig];
-    const arrAtI = train.depO + (mFromBase - mFromOrig);
-    stopsInRange.push({ idx: i, arr: arrAtI });
+// A station's name with the coloured bar held to its first word, so a line never starts with the bar alone
+const barName = name => { const w=name.split(' '); return `<span class="nw"><span class="d-tbar" aria-hidden="true"></span>${w[0]}</span>${w.length>1?' '+w.slice(1).join(' '):''}`; };
+
+function renderDetail(){
+  const t=sel, o=S.orig, d=S.dest;
+  const toLacroze=o<d, term=toLacroze?'Federico Lacroze':'General Lemos';
+  const TM=toLacroze?TM_LM:TM_LC, at=i=>t.depO+(TM[i]-TM[o]);
+  document.getElementById('d-map').innerHTML=routeMap(o,d);
+
+  let rel='';
+  if(S.isNow){
+    const diff=t.depO-toM(nowStr());
+    const r = diff<0 ? {t:`hace ${-diff} min`, c:''} : relLabel(diff);
+    rel=`<span class="rel ${r.c}">${r.t}</span>`;
   }
 
-  stopsInRange.forEach((stop, si) => {
-    // Teal segment above this row
-    if(si > 0){
-      const seg = document.createElement('div');
-      seg.className = 'tl-seg';
-      seg.style.cssText = `top:${(si-1)*ROW_H + 26}px;height:${ROW_H}px;`;
-      seg.setAttribute('aria-hidden','true');
-      tl.appendChild(seg);
-    }
+  const mids=[]; for(let i=o+(toLacroze?1:-1); i!==d; i+=toLacroze?1:-1) mids.push(i);
+  const n=mids.length;
+  const row=(cls, time, name, extra)=>`<div class="d-row ${cls}"><span class="d-time">${time}</span><span class="d-rail" aria-hidden="true">${cls==='gap'?'':'<span class="d-dot"></span>'}</span>${extra||`<span class="d-name">${name}</span>`}</div>`;
+  const chev='<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 7l4.5 4.5L13.5 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const gap = n
+    ? `<button type="button" class="d-more" id="d-more" aria-expanded="${stopsOpen}">${n} ${n===1?'parada':'paradas'}, ${t.dur} min ${chev}</button>`
+    : `<span class="d-plain">Sin paradas, ${t.dur} min</span>`;
 
-    const row = document.createElement('div');
-    row.className = 'tl-row';
-
-    const dot = document.createElement('div');
-    const isOrig = stop.idx === orig;
-    const isDest = stop.idx === dest;
-    dot.className = 'tl-dot' + (isOrig?' origin':isDest?' dest':' stop');
-    dot.setAttribute('aria-hidden','true');
-
-    const info = document.createElement('div');
-    info.className = 'tl-info';
-
-    const nameWrap = document.createElement('span');
-    nameWrap.className = 'tl-name' + (isOrig?' origin':isDest?' dest':'');
-    nameWrap.textContent = ST[stop.idx];
-
-    if(isOrig){
-      const tag = document.createElement('span');
-      tag.className='tl-tag o'; tag.textContent='Salida';
-      tag.setAttribute('aria-hidden','true');
-      nameWrap.appendChild(tag);
-    } else if(isDest){
-      const tag = document.createElement('span');
-      tag.className='tl-tag d'; tag.textContent='Llegada';
-      tag.setAttribute('aria-hidden','true');
-      nameWrap.appendChild(tag);
-    }
-
-    const timeEl = document.createElement('span');
-    timeEl.className = 'tl-time' + (isOrig?' origin':isDest?' dest':'');
-    timeEl.textContent = fmM(stop.arr);
-    timeEl.setAttribute('aria-label', `Llega a las ${fmM(stop.arr)}`);
-
-    info.appendChild(nameWrap);
-    info.appendChild(timeEl);
-    row.appendChild(dot);
-    row.appendChild(info);
-    tl.appendChild(row);
+  document.getElementById('d-sheet').innerHTML=`
+    <h2 class="d-title"><span class="nw">${fmM(t.depO)} viaje a</span> ${barName(ST[d])}</h2>
+    <div class="d-sub"><span>${t.dur} min de viaje</span>${rel}</div>
+    <div class="d-h"><h3>Viaje</h3><span>Programado</span></div>
+    <div class="d-train">Tren hacia ${barName(term)}</div>
+    <div class="d-stops">
+      ${row('first', fmM(t.depO), ST[o])}
+      ${row('gap', '', '', gap)}
+      ${stopsOpen ? mids.map(i=>row('mid', fmM(at(i)), ST[i])).join('') : ''}
+      ${row('last', fmM(t.arrD), ST[d])}
+    </div>`;
+  const more=document.getElementById('d-more');
+  if(more) more.addEventListener('click',()=>{
+    stopsOpen=!stopsOpen; renderDetail();
+    document.getElementById('d-more').focus();
   });
+}
+
+// The phone's own share sheet; a computer without one copies the text
+function shareTrain(){
+  if(!sel) return;
+  const text=`Tren de las ${fmM(sel.depO)} de ${ST[S.orig]} a ${ST[S.dest]}, llega ${fmM(sel.arrD)}.`;
+  const url='https://trenurquizahorarios.ar';
+  if(typeof gtag==='function') gtag('event','share',{method:'train'});
+  if(navigator.share){ navigator.share({title:'Tren Urquiza Horarios', text, url}).catch(()=>{}); return; }
+  if(!navigator.clipboard) return;
+  navigator.clipboard.writeText(`${text} ${url}`).then(()=>{
+    const b=document.getElementById('detail-share'), was=b.innerHTML;
+    b.innerHTML=CHECK_ICON; say('Copiado. Pegalo donde lo quieras compartir.');
+    setTimeout(()=>{ b.innerHTML=was; }, 1600);
+  }, ()=>{});
 }
 
 // ── CANVAS MAP ───────────────────────────────────────────────────────────────
@@ -1820,7 +1925,6 @@ function resetToNow(){
 const search = () => { if(S.orig !== null && S.dest !== null) doSearch(); };
 
 document.addEventListener('DOMContentLoaded',()=>{
-  populateSelects();
   tick(); setInterval(tick, 1000);
 
   // Set day + time to right now on every fresh page load
@@ -1834,19 +1938,24 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   });
 
-  // Stations: the list fills in as soon as both are set
-  document.getElementById('orig').addEventListener('change', syncFromSelects);
-  document.getElementById('dest').addEventListener('change', syncFromSelects);
-  document.getElementById('swap').addEventListener('click',()=>{
-    const os=document.getElementById('orig'), ds=document.getElementById('dest');
-    [os.value, ds.value] = [ds.value, os.value];
-    syncFromSelects();
+  // Stations: each field opens the picker; the list fills in as soon as both are set
+  document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>openPicker(b.dataset.pick)));
+  document.getElementById('swap').addEventListener('click',()=>setRoute(S.dest, S.orig));
+
+  const picker=document.getElementById('picker');
+  document.getElementById('pk-q').addEventListener('input', pickerList);
+  document.getElementById('pk-back').addEventListener('click', popLayer);
+  document.getElementById('pk-body').addEventListener('click', e=>{
+    const b=e.target.closest('[data-st]');
+    if(b) pickStation(+b.dataset.st);
   });
+  picker.addEventListener('cancel', e=>{ e.preventDefault(); popLayer(); });   // Escape
+  picker.addEventListener('close', lockScroll);
+  // A tap on the dimmed page around the window closes it
+  picker.addEventListener('click', e=>{ if(e.target===picker) popLayer(); });
 
   // Opens on the whole line, Federico Lacroze to General Lemos, so trains show at once
-  document.getElementById('orig').value = String(ST.length-1);
-  document.getElementById('dest').value = '0';
-  syncFromSelects();
+  setRoute(ST.length-1, 0);
 
   // "Salir ahora" opens the day and the hour
   const whenBtn=document.getElementById('when-btn'), whenPanel=document.getElementById('when-panel');
@@ -1883,12 +1992,20 @@ document.addEventListener('DOMContentLoaded',()=>{
     search();
   });
 
-  // Detail overlay controls
-  document.getElementById('detail-back').addEventListener('click', closeDetail);
-  document.getElementById('detail-overlay').addEventListener('click', e=>{
-    if(e.target===document.getElementById('detail-overlay')) closeDetail();
-  });
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+  // A train's page: back, share, Escape
+  document.getElementById('detail-back').addEventListener('click', popLayer);
+  document.getElementById('detail-share').addEventListener('click', shareTrain);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && detailOpen && !WIDE.matches) popLayer(); });
+  // Turning a phone or resizing a window across 900px moves the train between page and column
+  let wasWide=WIDE.matches;
+  const onWidth=()=>{
+    if(WIDE.matches===wasWide) return;
+    wasWide=WIDE.matches;
+    if(WIDE.matches && detailOpen) popLayer();
+    syncDetail();
+  };
+  WIDE.addEventListener('change', onWidth);
+  window.addEventListener('resize', onWidth);   // some browsers skip the event above
 
   // Count taps on the share links
   document.querySelectorAll('[data-share]').forEach(a=>{
