@@ -1,30 +1,36 @@
-// Makes og/<o>-<d>.jpg, the link preview of a shared trip, for every pair of stations.
-// Needs the page served locally and puppeteer-core, which drives the Edge already on Windows:
-//   python -m http.server 4180              (from the repo)
-//   npm i puppeteer-core                    (anywhere; point NODE_PATH at its node_modules)
-//   node tools/og-trips.cjs [from-index]    (from the repo; or a pair such as 22-17 for one test card)
-// Run it again only when the stations, their positions or og-trip.html change.
+// Makes og/<o>-<d>.jpg, the link preview of a shared trip, for every pair of stations,
+// from og-trip.html. Run it again only when the stations, their positions or that page change.
+// Needs the repo served on port 4180, puppeteer-core and a headless Chrome:
+//   npm i puppeteer-core                                         (anywhere; NODE_PATH = its node_modules)
+//   npx @puppeteer/browsers install chrome-headless-shell@stable (CHROME = the .exe it prints)
+//   node tools/og-trips.cjs            all 506 cards
+//   node tools/og-trips.cjs 22-17      one card, to check the design
 const fs = require('fs'), path = require('path');
 const puppeteer = require('puppeteer-core');
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const OUT = path.join(__dirname, '..', 'og');
 const N = 23;
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await puppeteer.launch({ executablePath: EDGE, headless: true,
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });
+  const one = (process.argv[2] || '').includes('-') ? process.argv[2].split('-').map(Number) : null;
+  const pairs = [];
+  for (let o = 0; o < N; o++) for (let d = 0; d < N; d++) if (o !== d) pairs.push([o, d]);
+  const todo = one ? [one] : pairs;
+
+  const browser = await puppeteer.launch({ executablePath: process.env.CHROME, headless: 'shell',
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
-  await page.goto('http://localhost:4180/og-trip.html', { waitUntil: 'networkidle0' });
-  const arg = process.argv[2] || '0', one = arg.includes('-') ? arg.split('-').map(Number) : null;
-  for (let o = one ? one[0] : +arg; o < N; o++) for (let d = 0; d < N; d++) {
-    if (o === d || (one && (o !== one[0] || d !== one[1]))) continue;
-    await page.evaluate((o, d) => window.drawTrip(o, d), o, d);
-    await page.screenshot({ path: path.join(OUT, `${o}-${d}.jpg`), type: 'jpeg', quality: 80 });
+  await page.goto('http://localhost:4180/og-trip.html', { waitUntil: 'load' });
+  for (const [o, d] of todo) {
+    const url = await page.evaluate(async (o, d) => {
+      await drawTrip(o, d);
+      const blob = await compose(o, d);
+      return await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+    }, o, d);
+    fs.writeFileSync(path.join(OUT, `${o}-${d}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
     process.stdout.write(`${o}-${d} `);
-    if (one) break;
   }
   await browser.close();
-  console.log('\ndone');
+  console.log(`\n${todo.length} card(s) in og/`);
 })().catch(e => { console.error(e); process.exit(1); });
