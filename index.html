@@ -1140,7 +1140,9 @@ const TRAIN_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" 
 
 // ── DELAY REPORTS ─────────────────────────────────────────────────────────────
 const REPORTS_ON      = true; // one switch to turn the feature off
-const REPORT_AFTER    = 3;    // minutes overdue before a train can be reported (the page's own margin)
+const REPORT_AFTER    = 3;    // minutes overdue at the rider's own station before the toast asks (the page's own margin)
+const REPORT_AFTER_DEF= 5;    // the same while the page is still on the stations it opens with, which nobody chose
+const DEFAULT_ROUTE   = [22, 0]; // Federico Lacroze to General Lemos, the whole line
 const PAST_WINDOW     = 30;   // minutes the last train due stays on screen
 const LATE_WINDOW     = 60;   // the same, for a train riders are still waiting for
 const STATION_RADIUS  = 300;  // metres from a station that count as being at it (the closest two are 690 m apart)
@@ -1330,9 +1332,9 @@ function delayNote(t, o, toLacroze){
 }
 
 // What a rider at station o can say about a train that was due there `late` minutes ago
-function reportAsk(t, o, toLacroze, late){
+function reportAsk(t, o, toLacroze, late, after){
   const s=trainStatus(t.key, toLacroze), mine=Reports.mine(t.key);
-  if(late<=REPORT_AFTER || mine.yes || (s && s.gone(o))) return '';
+  if(late<=after || mine.yes || (s && s.gone(o))) return '';
   // Both answers are always there. One this phone already gave stays lit and cannot be sent twice.
   const btn=(k,label)=>mine[k]
     ? `<button type="button" class="report-pill ${k} on" aria-pressed="true" disabled>${REPORT_ICON[k]}${label}</button>`
@@ -1568,11 +1570,14 @@ function doSearch(quiet){
     past = recent.filter((t,i)=>(i===recent.length-1 && now-t.depO<=PAST_WINDOW) || waited(t)).slice(-2);
   }
 
-  // The train the toast asks about: the earliest one due here that a rider can still answer for
+  // The train the toast asks about: the earliest one overdue at the origin the rider
+  // picked that they can still answer for. On the stations the page opens with it
+  // waits a little longer, since those may not be where the rider is.
+  const after = o===DEFAULT_ROUTE[0] && d===DEFAULT_ROUTE[1] ? REPORT_AFTER_DEF : REPORT_AFTER;
   let toastT=null, toastAsk='';
   for(const t of past){
     if(toastGone.has(t.key)) continue;
-    const a=reportAsk(t, o, toLacroze, now-t.depO);
+    const a=reportAsk(t, o, toLacroze, now-t.depO, after);
     if(a){ toastT=t; toastAsk=a; break; }
   }
 
@@ -2297,7 +2302,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   picker.addEventListener('click', e=>{ if(e.target===picker) popLayer(); });
 
   // Opens on the whole line, Federico Lacroze to General Lemos, so trains show at once
-  setRoute(ST.length-1, 0);
+  setRoute(...DEFAULT_ROUTE);
 
   // "Salir ahora" opens the day and the hour
   const whenBtn=document.getElementById('when-btn'), whenPanel=document.getElementById('when-panel');
