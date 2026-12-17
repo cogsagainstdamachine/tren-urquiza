@@ -102,10 +102,12 @@ function compose(o, d){
   const x=c.getContext('2d');
   x.drawImage(map.getCanvas(), 0, 0, W, MH);
 
-  // Each name runs away from the other end: the origin's above its dot, the destination's below
+  // Each name runs toward the other end, on the side of its dot away from the line:
+  // above it when the line leaves downwards, below when it leaves upwards
   const west = i => lngLat(i)[0] <= lngLat(i===o?d:o)[0];
-  [[o,'#0f9d94',true],[d,'#c2410c',false]].forEach(([i,fill,above])=>{
-    const p=map.project(lngLat(i)), w=west(i);
+  const up = i => { const n=i+(i<(i===o?d:o)?1:-1); return lngLat(n)[1] <= lngLat(i)[1]; };
+  [[o,'#0f9d94'],[d,'#c2410c']].forEach(([i,fill])=>{
+    const p=map.project(lngLat(i)), w=west(i), above=up(i);
     x.beginPath(); x.arc(p.x, p.y, 15, 0, Math.PI*2); x.fillStyle=fill; x.fill();
     x.lineWidth=5; x.strokeStyle='#fff'; x.stroke();
     x.font='800 28px Montserrat'; x.textAlign=w?'left':'right'; x.textBaseline=above?'bottom':'top';

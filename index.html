@@ -429,8 +429,8 @@ html.locked{overflow:hidden}
 /* The question as a toast: across the bottom on a phone, bottom right on desktop */
 .toast{
   position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:400;
-  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;row-gap:.8rem;
-  padding:.95rem .9rem 1rem 1rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;
+  display:grid;grid-template-columns:minmax(0,1fr);row-gap:.8rem;
+  padding:.95rem 1rem 1rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;
   box-shadow:0 12px 32px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.2);
 }
 .toast[hidden]{display:none}
@@ -438,13 +438,10 @@ html.locked{overflow:hidden}
 @keyframes toastIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .toast-q{font-size:1.05rem;font-weight:700;line-height:1.3;color:var(--ink)}
 .toast-sub{margin-top:.2rem;font-size:.82rem;font-weight:500;line-height:1.4;color:var(--ink-light);text-wrap:pretty}
-.toast-x{
-  width:44px;height:44px;margin:-.6rem -.5rem 0 0;display:grid;place-items:center;
-  background:none;border:none;border-radius:999px;color:var(--ink-light);cursor:pointer;
-}
-.toast-x:hover{background:var(--field);color:var(--ink)}
-.toast-x:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
 .toast .report-fail{margin-top:-.3rem}
+.toast .report-ask{grid-template-columns:1fr 1fr 1fr;gap:.4rem}
+.toast .report-pill{padding:.55rem .35rem;font-size:.9rem;gap:.3rem}
+.report-pill.unsure{background:var(--field);color:var(--ink-mid)}
 .toast-sub .nw{white-space:nowrap}
 /* Room under the footer while the toast is up, in the footer's colour */
 body::after{content:'';display:block;height:var(--toast-pad,0);background:var(--footer)}
@@ -726,8 +723,8 @@ footer{
   text-shadow:0 0 2px var(--map-halo),0 0 2px var(--map-halo),0 0 3px var(--map-halo),0 0 4px var(--map-halo);
 }
 .m-pin.w span{right:auto;left:calc(100% + 4px)}
-.m-pin.o span{bottom:calc(100% + 2px)}
-.m-pin.d span{top:calc(100% + 2px)}
+.m-pin.up span{bottom:calc(100% + 2px)}
+.m-pin:not(.up) span{top:calc(100% + 2px)}
 .d-map .maplibregl-ctrl-group button{width:36px;height:36px}
 .d-map .maplibregl-ctrl-bottom-right{bottom:6px}
 .m-fit{display:grid;place-items:center;color:#333}
@@ -1363,18 +1360,22 @@ function delayNote(t, o, toLacroze){
 function reportAsk(t, o, toLacroze, late, after){
   const s=trainStatus(t.key, toLacroze), mine=Reports.mine(t.key);
   if(late<=after || mine.yes || (s && s.gone(o))) return '';
-  // Both answers are always there. One this phone already gave stays lit and cannot be sent twice.
+  // Both answers are always there, and "No sé", which only closes the question.
+  // One this phone already gave stays lit and cannot be sent twice.
   const btn=(k,label)=>mine[k]
     ? `<button type="button" class="report-pill ${k} on" aria-pressed="true" disabled>${REPORT_ICON[k]}${label}</button>`
     : `<button type="button" class="report-pill ${k}" data-report="${k}" data-train="${t.key}">${REPORT_ICON[k]}${label}</button>`;
-  return `<div class="report-ask" role="group" aria-label="¿Pasó el tren de las ${fmM(t.depO)}?">${btn('no','No pasó')}${btn('yes','Sí pasó')}</div>`;
+  return `<div class="report-ask" role="group" aria-label="¿Pasó el tren de las ${fmM(t.depO)}?">${btn('no','No pasó')}${btn('yes','Sí pasó')}<button type="button" class="report-pill unsure" data-toast-close>${REPORT_ICON.unsure}No sé</button></div>`;
 }
 
 // ── REPORT TOAST ──────────────────────────────────────────────────────────────
 // The question floats over the page, as a map app asks about the road: across the
 // bottom on a phone, in the bottom right corner on desktop. It shows when the
-// question would have shown on the card, for one train at a time. ✕ hides it for
-// that train until the page is opened again.
+// question would have shown on the card, for one train at a time, and not in the
+// first 30 seconds after the page opens. "No sé" hides it for that train until the
+// page is opened again.
+const TOAST_AFTER = 30000;              // ms after the page opens before the toast may show
+const PAGE_OPENED = performance.now();
 const toastGone = new Set();
 let toastKey = null;   // the train it is asking about, so a refresh does not replay its entrance
 
@@ -1391,9 +1392,6 @@ function syncToast(t, o, term, late, ask){
       <p class="toast-q" id="toast-q">¿Pasó el tren de las ${fmM(t.depO)}?</p>
       <p class="toast-sub">En <span class="nw">${ST[o]}</span>, hacia <span class="nw">${term}</span>. <span class="nw">Debía salir</span> <span class="nw">hace ${late} min.</span></p>
     </div>
-    <button type="button" class="toast-x" data-toast-close aria-label="Cerrar">
-      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
     ${ask}${fail}`;
   el.classList.toggle('enter', toastKey!==t.key);
   toastKey=t.key;
@@ -1465,10 +1463,11 @@ const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replac
 const CLOCK_ICON='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3.5 11a7.5 7.5 0 1 0 2.2-5.3M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7v4.3l2.8 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 // A stopwatch beside "hace N min" on a train already due
 const TIMER_ICON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="9.2" r="5.3" stroke="currentColor" stroke-width="1.7"/><path d="M8 6.4v2.9l1.8 1.1M6.3 1.8h3.4M12.2 4.4l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-// ✕ for "No pasó", ✓ for "Sí pasó"
+// ✕ for "No pasó", ✓ for "Sí pasó", ? for "No sé"
 const REPORT_ICON={
   no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  yes:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  yes:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  unsure:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.6 5.8a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="13" r="1.1" fill="currentColor"/></svg>'
 };
 const CHECK_ICON='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let pickFor='orig';
@@ -1605,7 +1604,7 @@ function doSearch(quiet){
   // waits a little longer, since those may not be where the rider is.
   const after = o===DEFAULT_ROUTE[0] && d===DEFAULT_ROUTE[1] ? REPORT_AFTER_DEF : REPORT_AFTER;
   let toastT=null, toastAsk='';
-  for(const t of past){
+  if(performance.now()-PAGE_OPENED >= TOAST_AFTER) for(const t of past){
     if(toastGone.has(t.key)) continue;
     const a=reportAsk(t, o, toLacroze, now-t.depO, after);
     if(a){ toastT=t; toastAsk=a; break; }
@@ -1877,13 +1876,16 @@ function addRouteLayers(){
 }
 
 // The two ends: a teal dot for where the rider gets on, orange for where they get off.
-// Each name runs away from the other end, so the two never overlap.
+// Each name runs toward the other end, on the side of its dot away from the line:
+// above it when the line leaves downwards, below when it leaves upwards.
 function placePins(){
   const o=S.orig, d=S.dest, west = i => lngLat(i)[0] <= lngLat(i===o?d:o)[0];
+  const up = i => { const n=i+(i<(i===o?d:o)?1:-1); return lngLat(n)[1] <= lngLat(i)[1]; };
   [[o,'o'],[d,'d']].forEach(([i,k])=>{
     const pin=gmapPins[k], el=pin.getElement();
     el.querySelector('span').textContent=ST[i];
     el.classList.toggle('w', west(i));
+    el.classList.toggle('up', up(i));
     pin.setLngLat(lngLat(i));
   });
 }
@@ -2586,6 +2588,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Delay reports: load them, then keep the live list current
   if(REPORTS_ON){
     Reports.load();
+    setTimeout(liveRefresh, TOAST_AFTER+100);   // the toast's first chance to show
     setInterval(liveRefresh, 30000);
   }
 });
