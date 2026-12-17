@@ -698,13 +698,36 @@ footer{
   background:var(--white);animation:slideUp .25s cubic-bezier(.22,1,.36,1);
 }
 @keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
-.d-map{position:relative;height:240px;overflow:hidden;background:var(--map-bg)}
+.d-map{position:relative;height:280px;overflow:hidden;background:var(--map-bg)}
 .d-tiles{position:absolute;inset:0}
 .d-tiles img{position:absolute;max-width:none;user-select:none;pointer-events:none}
 /* The street map is light; in the dark theme it is turned dark, with its colours kept */
 .d-tiles{filter:saturate(.55)}
 :root[data-theme="dark"] .d-tiles{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.85) saturate(.5)}
 .d-map svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* The zoomable map: a pinwheel while it loads, the ends as dots with their names */
+.d-map.loading::after{
+  content:'';position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;
+  border:3px solid var(--rule);border-top-color:var(--teal);border-radius:50%;animation:mapSpin .8s linear infinite;
+}
+@keyframes mapSpin{to{transform:rotate(360deg)}}
+.d-map .maplibregl-canvas:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.m-pin{width:18px;height:18px;border-radius:50%;border:3px solid var(--white);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.m-pin.o{background:var(--teal)}
+.m-pin.d{background:var(--accent)}
+.m-pin span{
+  position:absolute;right:calc(100% + 4px);white-space:nowrap;pointer-events:none;
+  font:700 13px/1 var(--font-body);color:var(--ink);
+  text-shadow:0 0 2px var(--map-halo),0 0 2px var(--map-halo),0 0 3px var(--map-halo),0 0 4px var(--map-halo);
+}
+.m-pin.w span{right:auto;left:calc(100% + 4px)}
+.m-pin.o span{bottom:calc(100% + 2px)}
+.m-pin.d span{top:calc(100% + 2px)}
+.d-map .maplibregl-ctrl-group button{width:36px;height:36px}
+.d-map .maplibregl-ctrl-bottom-right{bottom:6px}
+.m-fit{display:grid;place-items:center;color:#333}
+/* Phones pinch to zoom: the + and - buttons are for a mouse */
+@media(pointer:coarse){.d-map .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in){display:none}}
 .d-attr{
   position:absolute;right:0;bottom:8px;padding:1px 6px;border-radius:2px 0 0 2px;
   font-size:.62rem;line-height:1.5;color:var(--ink-mid);background:var(--float);
@@ -786,7 +809,7 @@ footer{
     position:sticky;inset:auto;top:1.25rem;z-index:auto;animation:none;
     max-height:calc(100vh - 2.5rem);border-radius:8px;grid-column:2;
   }
-  .d-map{height:200px}
+  .d-map{height:240px}
   .d-back{display:none}
   .d-sheet{margin-top:0;border-radius:0}
 }
@@ -1784,10 +1807,131 @@ function routeMap(o, d){
   </svg>
   <div class="d-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>`;
 }
+// The trip on a map that pans, pinches and zooms: MapLibre with OpenFreeMap's
+// styles (free, no key). In light, their plain grey map with parks, water and
+// motorways coloured as Google Maps colours them; in dark, their dark map.
+// The library loads the first time a train is opened. Without WebGL the page falls
+// back to the fixed picture above.
+const MAP_PAD = {top:70, bottom:40, left:44, right:56};  // room for the round buttons and the names
+const MAP_HIDE = /^(poi_r|building-3d)/;                   // shops, cafés and 3D blocks, should a style carry them
+const MAP_TINT = {                                          // light map only
+  park:{'fill-color':'#cdebc5'}, landcover_wood:{'fill-color':'#d3ebcf'},
+  water:{'fill-color':'#a8d5f0'}, waterway:{'line-color':'#a8d5f0'},
+  highway_motorway_inner:{'line-color':'#fde293'}, highway_motorway_bridge_inner:{'line-color':'#fde293'},
+  highway_motorway_casing:{'line-color':'#efc76a'}, highway_motorway_bridge_casing:{'line-color':'#efc76a'}
+};
+let mapLib=null, gmap=null, gmapRoute='', gmapStyle='', gmapFailed=false, gmapPins=null;
+
+function loadMapLib(){
+  if(!mapLib) mapLib=new Promise((ok, fail)=>{
+    const css=document.createElement('link'); css.rel='stylesheet'; css.href='vendor/maplibre/maplibre-gl.css';
+    const js=document.createElement('script'); js.src='vendor/maplibre/maplibre-gl.js';
+    js.onload=()=>window.maplibregl ? ok(window.maplibregl) : fail(); js.onerror=fail;
+    document.head.append(css, js);
+  });
+  return mapLib;
+}
+const mapStyle = () => `https://tiles.openfreemap.org/styles/${document.documentElement.dataset.theme==='light'?'positron':'dark'}`;
+const lngLat = i => [STATION_AT[i][1], STATION_AT[i][0]];
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function tripBounds(o, d){
+  const lo=Math.min(o,d), hi=Math.max(o,d), pts=[];
+  for(let i=lo;i<=hi;i++) pts.push(lngLat(i));
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
+}
+function routeGeo(o, d){
+  const lo=Math.min(o,d), hi=Math.max(o,d), trip=[];
+  for(let i=lo;i<=hi;i++) trip.push(i);
+  const line = ids => ({type:'Feature', geometry:{type:'LineString', coordinates:ids.map(lngLat)}});
+  return {
+    all:  line(ST.map((_,i)=>i)),
+    trip: line(trip),
+    stops:{type:'FeatureCollection', features:trip.filter(i=>i!==o&&i!==d).map(i=>({type:'Feature', geometry:{type:'Point', coordinates:lngLat(i)}}))}
+  };
+}
+function fitTrip(){ if(gmap) gmap.fitBounds(tripBounds(S.orig,S.dest), {padding:MAP_PAD, maxZoom:16, duration:0}); }
+
+// The whole line in grey, the trip in the Urquiza orange, a dot for each stop on the way
+function addRouteLayers(){
+  const m=gmap, g=routeGeo(S.orig, S.dest), orange=cssVar('--line');
+  m.getStyle().layers.forEach(l=>{ if(MAP_HIDE.test(l.id)) m.setLayoutProperty(l.id,'visibility','none'); });
+  if(gmapStyle.endsWith('positron')) Object.entries(MAP_TINT).forEach(([id,paint])=>{
+    if(m.getLayer(id)) Object.entries(paint).forEach(([k,v])=>m.setPaintProperty(id,k,v));
+  });
+  ['all','trip','stops'].forEach(k=>m.addSource('r-'+k, {type:'geojson', data:g[k]}));
+  const round={'line-cap':'round','line-join':'round'};
+  m.addLayer({id:'r-all',  type:'line',   source:'r-all',  layout:round, paint:{'line-color':cssVar('--map-line'), 'line-width':4}});
+  m.addLayer({id:'r-trip', type:'line',   source:'r-trip', layout:round, paint:{'line-color':orange, 'line-width':5}});
+  m.addLayer({id:'r-stops',type:'circle', source:'r-stops',paint:{'circle-radius':3.5, 'circle-color':cssVar('--white'), 'circle-stroke-color':orange, 'circle-stroke-width':1.6}});
+}
+
+// The two ends: a teal dot for where the rider gets on, orange for where they get off.
+// Each name runs away from the other end, so the two never overlap.
+function placePins(){
+  const o=S.orig, d=S.dest, west = i => lngLat(i)[0] <= lngLat(i===o?d:o)[0];
+  [[o,'o'],[d,'d']].forEach(([i,k])=>{
+    const pin=gmapPins[k], el=pin.getElement();
+    el.querySelector('span').textContent=ST[i];
+    el.classList.toggle('w', west(i));
+    pin.setLngLat(lngLat(i));
+  });
+}
+
+function showRoute(ml){
+  const o=S.orig, d=S.dest, box=document.getElementById('d-map'), key=o+'-'+d, style=mapStyle();
+  if(!gmap){
+    box.innerHTML=''; box.classList.add('loading');
+    try{
+      gmap=new ml.Map({container:box, style, bounds:tripBounds(o,d), fitBoundsOptions:{padding:MAP_PAD, maxZoom:16},
+        dragRotate:false, pitchWithRotate:false, touchPitch:false, attributionControl:{compact:true}});
+    }catch(e){ gmap=null; gmapFailed=true; box.classList.remove('loading'); box.innerHTML=routeMap(o,d); return; }
+    gmap.touchZoomRotate.disableRotation();
+    gmap.keyboard.disableRotation();
+    gmap.addControl(new ml.NavigationControl({showCompass:false}), 'bottom-right');
+    // Back to the whole trip after zooming around
+    gmap.addControl({
+      onAdd(){
+        const c=document.createElement('div'); c.className='maplibregl-ctrl maplibregl-ctrl-group';
+        c.innerHTML='<button type="button" class="m-fit" aria-label="Ver todo el viaje" title="Ver todo el viaje"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="5.5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="1.8" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+        c.firstChild.addEventListener('click', fitTrip);
+        return c;
+      },
+      onRemove(){}
+    }, 'bottom-right');
+    const pinEl = k => { const e=document.createElement('div'); e.className='m-pin '+k; e.innerHTML='<span></span>'; return e; };
+    gmapPins={ o:new ml.Marker({element:pinEl('o')}).setLngLat(lngLat(o)).addTo(gmap), d:new ml.Marker({element:pinEl('d')}).setLngLat(lngLat(d)).addTo(gmap) };
+    gmap.on('style.load', addRouteLayers);
+    gmap.once('load', ()=>{
+      box.classList.remove('loading');
+      // The credits start folded into their ⓘ button, as on Google Maps
+      const at=box.querySelector('.maplibregl-ctrl-attrib');
+      if(at){ at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
+    });
+    gmapStyle=style;
+  }else{
+    gmap.resize();
+    // A new theme brings the other style; the route goes back on when it has loaded
+    if(style!==gmapStyle){ gmapStyle=style; gmap.setStyle(style, {diff:false}); }
+  }
+  if(key!==gmapRoute){
+    gmapRoute=key;
+    const g=routeGeo(o,d);
+    ['all','trip','stops'].forEach(k=>{ const src=gmap.getSource('r-'+k); if(src) src.setData(g[k]); });
+    fitTrip();
+  }
+  placePins();
+  gmap.getCanvas().setAttribute('aria-label', `Mapa del recorrido de ${ST[o]} a ${ST[d]} en la línea Urquiza. Se puede mover y acercar.`);
+}
+
 function drawMap(){
   const el=document.getElementById('detail');
   if(!sel || el.hidden || S.orig===null || S.dest===null) return;
-  document.getElementById('d-map').innerHTML=routeMap(S.orig,S.dest);
+  const box=document.getElementById('d-map');
+  if(gmapFailed){ box.innerHTML=routeMap(S.orig,S.dest); return; }
+  if(!gmap) box.classList.add('loading');
+  loadMapLib().then(showRoute).catch(()=>{ gmapFailed=true; box.classList.remove('loading'); box.innerHTML=routeMap(S.orig,S.dest); });
 }
 
 // A station's name with the coloured bar held to its first word, so a line never starts with the bar alone
