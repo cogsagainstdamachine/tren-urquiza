@@ -392,9 +392,8 @@ html.locked{overflow:hidden}
 .card.past.sel{background:var(--white)}
 .card.past .trip-t{color:var(--ink-mid)}
 .card.past .rel{color:var(--ink-light)}
-/* A train already due: how long ago in red, with a stopwatch */
-.card.past .rel.late{display:inline-flex;align-items:center;gap:.3rem;color:var(--no-on)}
-.card.past .rel.late svg{flex:none}
+/* A train already due: how long ago, in red */
+.card.past .rel.late{color:var(--no-on)}
 .card.past .badge{background:var(--field);color:var(--ink-mid)}
 .delay-note{
   grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.6rem;
@@ -1461,8 +1460,6 @@ const Recent = {
 // A page of its own on phones, a window on wider screens. which: 'orig' or 'dest'.
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,]/g,'');
 const CLOCK_ICON='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3.5 11a7.5 7.5 0 1 0 2.2-5.3M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7v4.3l2.8 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-// A stopwatch beside "hace N min" on a train already due
-const TIMER_ICON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="9.2" r="5.3" stroke="currentColor" stroke-width="1.7"/><path d="M8 6.4v2.9l1.8 1.1M6.3 1.8h3.4M12.2 4.4l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // ✕ for "No pasó", ✓ for "Sí pasó", ? for "No sé"
 const REPORT_ICON={
   no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -1636,7 +1633,7 @@ function doSearch(quiet){
       aria-label="Tren de las ${fmM(t.depO)} desde ${ST[o]} hacia ${term}. Debía salir hace ${late} min. Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
       ${trip(t)}
-      <div class="rel late" aria-hidden="true">${TIMER_ICON}hace ${late} min</div>
+      <div class="rel late" aria-hidden="true">hace ${late} min</div>
       ${badge}
       ${delayNote(t, o, toLacroze) || behind(t)}
       ${reportFailed && reportFailed.train===t.key && t!==toastT ? `<div class="report-fail">${reportFailed.msg}</div>` : ''}
