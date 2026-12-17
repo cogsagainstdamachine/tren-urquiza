@@ -7,6 +7,7 @@ import worker from './worker.js';
 const store = new Map();
 const env = {
   ENABLED: 'true',
+  SITE: process.env.SITE || 'http://localhost:4180',   // the page, for /viaje
   REPORTS: {
     async get(key, type) {
       const v = store.get(key);

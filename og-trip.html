@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<!-- Source of og/<o>-<d>.jpg, the link preview of a shared trip: the trip on the
+     site's light map. tools/og-trips.cjs opens it once and calls drawTrip(o, d) for
+     every pair of stations. Kept out of search results. -->
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=block" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#f2f3f0;font-family:Montserrat,sans-serif;position:relative}
+#map{position:absolute;inset:0 0 150px 0}
+.band{
+  position:absolute;left:0;right:0;bottom:0;height:150px;background:#101214;color:#f1f3f5;
+  display:flex;align-items:center;justify-content:space-between;gap:40px;padding:0 64px;
+}
+.trip{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden}
+.names{font-size:40px;font-weight:800;line-height:1.1;white-space:nowrap}
+.names i{font-style:normal;color:#e07820;padding:0 .3em}
+.meta{font-size:26px;font-weight:600;color:#c8ced4}
+.brand{flex:none;font-size:24px;font-weight:700;color:#5fdad2;text-align:right;line-height:1.3}
+.pin{width:30px;height:30px;border-radius:50%;border:5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin.o{background:#0f9d94}
+.pin.d{background:#c2410c}
+.pin span{
+  position:absolute;right:calc(100% + 8px);white-space:nowrap;font:800 28px/1 Montserrat,sans-serif;color:#14171a;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 6px #fff;
+}
+.pin.w span{right:auto;left:calc(100% + 8px)}
+.pin.o span{bottom:calc(100% + 2px)}
+.pin.d span{top:calc(100% + 2px)}
+.maplibregl-ctrl-attrib{font-size:13px}
+</style></head><body>
+<div id="map"></div>
+<div class="band">
+  <div class="trip"><div class="names" id="names"></div><div class="meta" id="meta"></div></div>
+  <div class="brand">Tren Urquiza<br>Horarios</div>
+</div>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script>
+// Copied from index.html: ST, STATION_AT, TM_LM, TM_LC and the light map's colours
+const ST = [
+  "General Lemos","Sargento Cabral","Campo de Mayo","Teniente Agneta",
+  "Capitán Lozano","Sgto. Barruffaldi","Juan B. de La Salle",
+  "Ejército de los Andes","Rubén Darío","Jorge Newbery","Pablo Podestá",
+  "Martín Coronado","José M. Bosch","Tropezón","Lourdes",
+  "Fernández Moreno","Cnel. Fco. Lynch","Antonio Devoto","El Libertador",
+  "Dr. Fco. Beiró","Pedro N. Arata","José Artigas","Federico Lacroze"
+];
+const TM_LC = [48, 45, 43, 41, 39, 37, 34, 33, 29, 28, 26, 24, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 0];
+const TM_LM = [0, 2, 4, 5, 7, 9, 12, 14, 18, 20, 22, 24, 27, 29, 31, 33, 35, 37, 38, 39, 42, 44, 49];
+const STATION_AT = [
+  [-34.53286,-58.70092],[-34.53720,-58.69492],[-34.54379,-58.68575],[-34.54886,-58.67880],
+  [-34.55531,-58.66986],[-34.56243,-58.66024],[-34.57330,-58.64558],[-34.58022,-58.64035],
+  [-34.58754,-58.62985],[-34.58786,-58.62103],[-34.58835,-58.60799],[-34.58897,-58.59067],
+  [-34.59001,-58.57185],[-34.59190,-58.55935],[-34.59378,-58.54698],[-34.59554,-58.53532],
+  [-34.59718,-58.52439],[-34.59560,-58.51055],[-34.59447,-58.50312],[-34.59321,-58.49466],
+  [-34.59248,-58.47628],[-34.59010,-58.46630],[-34.58675,-58.45549]
+];
+const MAP_TINT = {
+  park:{'fill-color':'#cdebc5'}, landcover_wood:{'fill-color':'#d3ebcf'},
+  water:{'fill-color':'#a8d5f0'}, waterway:{'line-color':'#a8d5f0'},
+  highway_motorway_inner:{'line-color':'#fde293'}, highway_motorway_bridge_inner:{'line-color':'#fde293'},
+  highway_motorway_casing:{'line-color':'#efc76a'}, highway_motorway_bridge_casing:{'line-color':'#efc76a'}
+};
+const ORANGE='#e07820', PAD={top:70, bottom:70, left:150, right:150};
+
+const lngLat = i => [STATION_AT[i][1], STATION_AT[i][0]];
+function geo(o, d){
+  const lo=Math.min(o,d), hi=Math.max(o,d), trip=[];
+  for(let i=lo;i<=hi;i++) trip.push(i);
+  const line = ids => ({type:'Feature', geometry:{type:'LineString', coordinates:ids.map(lngLat)}});
+  return { all:line(ST.map((_,i)=>i)), trip:line(trip),
+    stops:{type:'FeatureCollection', features:trip.filter(i=>i!==o&&i!==d).map(i=>({type:'Feature', geometry:{type:'Point', coordinates:lngLat(i)}}))},
+    bounds:[[Math.min(...trip.map(i=>lngLat(i)[0])), Math.min(...trip.map(i=>lngLat(i)[1]))],
+            [Math.max(...trip.map(i=>lngLat(i)[0])), Math.max(...trip.map(i=>lngLat(i)[1]))]] };
+}
+
+let map, pins;
+const ready = new Promise(ok=>{
+  map = new maplibregl.Map({container:'map', style:'https://tiles.openfreemap.org/styles/positron',
+    interactive:false, attributionControl:{compact:false}, fadeDuration:0, center:[-58.58,-34.57], zoom:11});
+  map.on('load', ()=>{
+    Object.entries(MAP_TINT).forEach(([id,p])=>{ if(map.getLayer(id)) Object.entries(p).forEach(([k,v])=>map.setPaintProperty(id,k,v)); });
+    const g=geo(22,0), round={'line-cap':'round','line-join':'round'};
+    ['all','trip','stops'].forEach(k=>map.addSource('r-'+k,{type:'geojson', data:g[k]}));
+    map.addLayer({id:'r-all', type:'line', source:'r-all', layout:round, paint:{'line-color':'#b8c0c8','line-width':7}});
+    map.addLayer({id:'r-trip', type:'line', source:'r-trip', layout:round, paint:{'line-color':ORANGE,'line-width':10}});
+    map.addLayer({id:'r-stops', type:'circle', source:'r-stops', paint:{'circle-radius':7,'circle-color':'#fff','circle-stroke-color':ORANGE,'circle-stroke-width':3}});
+    const el = k => { const e=document.createElement('div'); e.className='pin '+k; e.innerHTML='<span></span>'; return e; };
+    pins={o:new maplibregl.Marker({element:el('o')}).setLngLat([0,0]).addTo(map), d:new maplibregl.Marker({element:el('d')}).setLngLat([0,0]).addTo(map)};
+    document.fonts.ready.then(ok);
+  });
+});
+
+// Draws one trip and resolves once every tile is in
+window.drawTrip = async (o, d) => {
+  await ready;
+  const g=geo(o,d), toLacroze=o<d, TM=toLacroze?TM_LM:TM_LC, dur=Math.abs(TM[d]-TM[o]), n=Math.abs(d-o)-1;
+  ['all','trip','stops'].forEach(k=>map.getSource('r-'+k).setData(g[k]));
+  const west = i => lngLat(i)[0] <= lngLat(i===o?d:o)[0];
+  [[o,'o'],[d,'d']].forEach(([i,k])=>{ const el=pins[k].getElement(); el.querySelector('span').textContent=ST[i]; el.classList.toggle('w', west(i)); pins[k].setLngLat(lngLat(i)); });
+  document.getElementById('names').innerHTML=`${ST[o]}<i>→</i>${ST[d]}`;
+  document.getElementById('meta').textContent=`${dur} min de viaje · ${n===0?'sin paradas':n===1?'1 parada':n+' paradas'}`;
+  // Long names shrink to fit beside the brand
+  const names=document.getElementById('names'); names.style.fontSize='40px';
+  for(let s=40; names.scrollWidth>names.parentElement.clientWidth && s>26; s-=2) names.style.fontSize=s+'px';
+  map.fitBounds(g.bounds, {padding:PAD, maxZoom:15, duration:0});
+  await new Promise(ok=>{ map.once('idle', ok); map.triggerRepaint(); });
+};
+</script>
+</body></html>

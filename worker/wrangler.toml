@@ -5,11 +5,15 @@ name = "tren-urquiza-reports"
 main = "worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = false
-routes = [{ pattern = "trenurquizahorarios.ar/api/*", zone_name = "trenurquizahorarios.ar" }]
+routes = [
+  { pattern = "trenurquizahorarios.ar/api/*", zone_name = "trenurquizahorarios.ar" },
+  { pattern = "trenurquizahorarios.ar/viaje*", zone_name = "trenurquizahorarios.ar" }, # shared trips, with their own link preview
+]
 
 [[kv_namespaces]]
 binding = "REPORTS"
 id = "6973323ec8c74f47ae70c6b3a623eb3d"
 
 [vars]
+SITE = "https://trenurquizahorarios.ar"
 ENABLED = "true" # "false" turns reports off for everyone without touching the page

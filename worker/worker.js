@@ -59,12 +59,70 @@ function publish(list) {
   });
 }
 
+// ── SHARED TRIPS ──────────────────────────────────────────────────────────────
+// /viaje?o=22&d=17&t=0939&f=20261217 is the page itself with the trip's own link
+// preview: its title, when it arrives and a map of the trip (og/<o>-<d>.jpg, one per
+// pair of stations, made by tools/og-trips.cjs). The page then opens that train.
+// Station names, in the order of ST in index.html. If they change there, change them here.
+const ST = [
+  'General Lemos', 'Sargento Cabral', 'Campo de Mayo', 'Teniente Agneta',
+  'Capitán Lozano', 'Sgto. Barruffaldi', 'Juan B. de La Salle',
+  'Ejército de los Andes', 'Rubén Darío', 'Jorge Newbery', 'Pablo Podestá',
+  'Martín Coronado', 'José M. Bosch', 'Tropezón', 'Lourdes',
+  'Fernández Moreno', 'Cnel. Fco. Lynch', 'Antonio Devoto', 'El Libertador',
+  'Dr. Fco. Beiró', 'Pedro N. Arata', 'José Artigas', 'Federico Lacroze',
+];
+const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const hhmm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+async function tripPage(url, env) {
+  const site = env.SITE || 'https://trenurquizahorarios.ar';
+  const q = url.searchParams, o = +q.get('o'), d = +q.get('d'), t = q.get('t') || '', f = q.get('f') || '';
+  const ok = i => Number.isInteger(i) && i >= 0 && i < ST.length;
+  if (!q.get('o') || !q.get('d') || !ok(o) || !ok(d) || o === d) return Response.redirect(site + '/', 302);
+
+  const page = await fetch(site + '/', { cf: { cacheTtl: 300 } });
+  if (!page.ok) return Response.redirect(site + '/', 302);
+  let html = await page.text();
+
+  let title = `De ${ST[o]} a ${ST[d]}`;
+  let desc = 'Horarios del Tren Urquiza, con el tiempo de viaje y cada parada.';
+  if (/^\d{4}$/.test(t) && /^\d{8}$/.test(f)) {
+    const dep = +t.slice(0, 2) * 60 + +t.slice(2);
+    const TM = o < d ? TM_LM : TM_LC, dur = Math.abs(TM[d] - TM[o]);
+    const day = new Date(Date.UTC(+f.slice(0, 4), +f.slice(4, 6) - 1, +f.slice(6, 8)));
+    if (dep < 1440 && !isNaN(day)) {
+      title = `Tren de las ${hhmm(dep)} de ${ST[o]} a ${ST[d]}`;
+      desc = `Llega a las ${hhmm(dep + dur)}, ${dur} min de viaje. ${DAYS[day.getUTCDay()][0].toUpperCase() + DAYS[day.getUTCDay()].slice(1)} ${day.getUTCDate()} de ${MONTHS[day.getUTCMonth()]}.`;
+    }
+  }
+  const image = `${site}/og/${o}-${d}.jpg`;
+  const alt = `Mapa del viaje de ${ST[o]} a ${ST[d]} en la línea Urquiza`;
+  const set = (key, value) => {
+    html = html.replace(new RegExp(`(<meta (?:property|name)="${key}" content=")[^"]*(")`), (_, a, b) => a + attr(value) + b);
+  };
+  set('og:url', url.href.replace(url.origin, site));
+  set('og:title', title); set('twitter:title', title);
+  set('og:description', desc); set('twitter:description', desc);
+  set('og:image', image); set('twitter:image', image);
+  set('og:image:alt', alt);
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${attr(title)} · Tren Urquiza Horarios</title>`);
+  return new Response(html, { headers: {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=300',
+    'X-Robots-Tag': 'noindex',
+  } });
+}
+
 const edge = typeof caches !== 'undefined' && caches.default;
 const cacheKey = (url, day) => new Request(url.origin + '/api/reports?day=' + day);
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/viaje' || url.pathname === '/viaje/') return tripPage(url, env);
     if (url.pathname !== '/api/reports') return json({ error: 'not found' }, 404);
 
     const origin = request.headers.get('Origin') || '';

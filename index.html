@@ -49,7 +49,7 @@
 </script>
 <!-- End Google Tag Manager -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23fff'/%3E%3Cline x1='16' y1='0' x2='16' y2='32' stroke='%23e07820' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff' stroke='%23e07820' stroke-width='3'/%3E%3C/svg%3E">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"/>
   <!-- The page stays in Spanish: browsers do not offer to translate it -->
   <meta name="google" content="notranslate"/>
   <meta name="theme-color" id="theme-color" content="#1c1f23"/>
@@ -77,6 +77,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* No pinch or double-tap zoom on the page, only scrolling. The map zooms on its own. */
+*{touch-action:pan-x pan-y}
 :root{
   /* Dark is the default. The light palette below takes over when the visitor
      picks Claro, or picks Automático on a device set to light (see TU_THEME).
@@ -390,6 +392,9 @@ html.locked{overflow:hidden}
 .card.past.sel{background:var(--white)}
 .card.past .trip-t{color:var(--ink-mid)}
 .card.past .rel{color:var(--ink-light)}
+/* A train already due: how long ago in red, with a stopwatch */
+.card.past .rel.late{display:inline-flex;align-items:center;gap:.3rem;color:var(--no-on)}
+.card.past .rel.late svg{flex:none}
 .card.past .badge{background:var(--field);color:var(--ink-mid)}
 .delay-note{
   grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.6rem;
@@ -1458,6 +1463,8 @@ const Recent = {
 // A page of its own on phones, a window on wider screens. which: 'orig' or 'dest'.
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,]/g,'');
 const CLOCK_ICON='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3.5 11a7.5 7.5 0 1 0 2.2-5.3M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7v4.3l2.8 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+// A stopwatch beside "hace N min" on a train already due
+const TIMER_ICON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="9.2" r="5.3" stroke="currentColor" stroke-width="1.7"/><path d="M8 6.4v2.9l1.8 1.1M6.3 1.8h3.4M12.2 4.4l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // ✕ for "No pasó", ✓ for "Sí pasó"
 const REPORT_ICON={
   no:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -1630,7 +1637,7 @@ function doSearch(quiet){
       aria-label="Tren de las ${fmM(t.depO)} desde ${ST[o]} hacia ${term}. Debía salir hace ${late} min. Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
       ${trip(t)}
-      <div class="rel" aria-hidden="true">hace ${late} min</div>
+      <div class="rel late" aria-hidden="true">${TIMER_ICON}hace ${late} min</div>
       ${badge}
       ${delayNote(t, o, toLacroze) || behind(t)}
       ${reportFailed && reportFailed.train===t.key && t!==toastT ? `<div class="report-fail">${reportFailed.msg}</div>` : ''}
@@ -1675,7 +1682,6 @@ function doSearch(quiet){
   if(live && !quiet && Reports.stale()) Reports.load().then(()=>doSearch(true));
 
   // A tap on a card opens that train: its own page on a phone, the right column on desktop
-  const cardTrain = card => ({ depO:+card.dataset.dep, arrD:+card.dataset.arr, dur:+card.dataset.dur, key:card.dataset.key });
   panel.querySelectorAll('.card').forEach(card=>{
     const handler = ()=>openTrain(cardTrain(card));
     card.addEventListener('click', handler);
@@ -1721,6 +1727,9 @@ const COORDS = [
   [-58.43862, -34.53575], // José Artigas
   [-58.42775, -34.53167], // Federico Lacroze
 ];
+
+// The train a card shows
+const cardTrain = card => ({ depO:+card.dataset.dep, arrD:+card.dataset.arr, dur:+card.dataset.dur, key:card.dataset.key });
 
 // ── TRAIN DETAIL ──────────────────────────────────────────────────────────────
 // A phone opens a train on a page of its own. From 900px the train sits in the
@@ -1978,15 +1987,33 @@ function renderDetail(){
 
 // Share a train: WhatsApp, X, copy the text, or the phone's own share sheet
 function shareText(){ return `Tren de las ${fmM(sel.depO)} de ${ST[S.orig]} a ${ST[S.dest]}, llega ${fmM(sel.arrD)}.`; }
-const SHARE_URL='https://trenurquizahorarios.ar';
+// A shared train has an address of its own, /viaje?o=22&d=17&t=0939&f=20261217:
+// the two stations, the time it leaves the first and its date. The Worker gives that
+// address the trip's own link preview; the page opens the train (openShared).
+// Off the real domain the local Worker (worker/dev.mjs) answers it.
+const SHARE_BASE = TU_LIVE ? 'https://trenurquizahorarios.ar' : `http://${location.hostname}:8787`;
+function trainDate(t){
+  let d = new Date(+t.key.slice(0,4), +t.key.slice(5,7)-1, +t.key.slice(8,10));
+  if(!S.isNow){
+    // A day picked by hand: the next date that runs on that timetable
+    const want = S.day==='holiday' ? 'sunday' : S.day;
+    d = new Date();
+    for(let i=0;i<7;i++){ const k=dayOf(d); if((k==='holiday'?'sunday':k)===want) break; d.setDate(d.getDate()+1); }
+    if(t.next) d.setDate(d.getDate()+1);
+  }
+  return d;
+}
+function shareUrl(){
+  return `${SHARE_BASE}/viaje?o=${S.orig}&d=${S.dest}&t=${fmM(sel.depO).replace(':','')}&f=${dateKey(trainDate(sel)).replace(/-/g,'')}`;
+}
 function shareMenu(open){
   const m=document.getElementById('share-menu'), b=document.getElementById('detail-share');
   if(open===undefined) open=m.hidden;
   if(open && !sel) return;
   if(open){
     const text=shareText();
-    document.getElementById('sm-wa').href='https://wa.me/?text='+encodeURIComponent(`${text} ${SHARE_URL}`);
-    document.getElementById('sm-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(SHARE_URL);
+    document.getElementById('sm-wa').href='https://wa.me/?text='+encodeURIComponent(`${text} ${shareUrl()}`);
+    document.getElementById('sm-x').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(shareUrl());
     document.getElementById('sm-more').hidden=!navigator.share;
   }
   m.hidden=!open;
@@ -1994,7 +2021,7 @@ function shareMenu(open){
   if(open) document.getElementById('sm-wa').focus();
 }
 function shareCopy(){
-  const text=`${shareText()} ${SHARE_URL}`, btn=document.getElementById('sm-copy');
+  const text=`${shareText()} ${shareUrl()}`, btn=document.getElementById('sm-copy');
   const done=()=>{
     btn.querySelector('span').textContent='Copiado';
     say('Copiado. Pegalo donde lo quieras compartir.');
@@ -2014,7 +2041,7 @@ function legacyCopy(text){
 function shareMore(){
   if(!navigator.share) return;
   if(typeof gtag==='function') gtag('event','share',{method:'train-native'});
-  navigator.share({title:'Tren Urquiza Horarios', text:shareText(), url:SHARE_URL}).catch(()=>{});
+  navigator.share({title:'Tren Urquiza Horarios', text:shareText(), url:shareUrl()}).catch(()=>{});
   shareMenu(false);
 }
 
@@ -2390,6 +2417,34 @@ function setupCanvasInteraction(){
 
 const DAY_LBL = {weekday:'Lunes a viernes', saturday:'Sábado', sunday:'Domingo y feriado', holiday:'Domingo y feriado'};
 
+// A shared link opens on its train: the route, then the train's own page (on a
+// phone) or the train on the right (desktop). A train still to come today or
+// tomorrow is found in the live list; any other is shown on its day's timetable
+// from its hour. Returns false when the address carries no trip.
+function openShared(){
+  const q=new URLSearchParams(location.search);
+  const o=+q.get('o'), d=+q.get('d'), t=q.get('t')||'', f=q.get('f')||'';
+  const ok = i => Number.isInteger(i) && i>=0 && i<ST.length;
+  if(!q.has('o') || !q.has('d') || !ok(o) || !ok(d) || o===d) return false;
+  history.replaceState(null, '', '/');   // later reloads start from the plain page
+  setRoute(o, d);
+  if(!/^\d{4}$/.test(t) || !/^\d{8}$/.test(f)) return true;
+  const dep=toM(t.slice(0,2)+':'+t.slice(2)), date=new Date(+f.slice(0,4), +f.slice(4,6)-1, +f.slice(6,8));
+  if(isNaN(date) || dep>=1440) return true;
+  const toLacroze=o<d, mO=(toLacroze?TM_LM:TM_LC)[o];
+  const key=`${dateKey(date)}|${toLacroze?'LC':'LM'}|${fmM(dep-mO)}`;
+  const cards=()=>[...document.querySelectorAll('#results .card')];
+  let card=cards().find(c=>c.dataset.key===key);
+  if(!card){
+    S.day=dayOf(date); S.isNow=false;
+    document.getElementById('ttime').value=fmM(dep);
+    setPills(S.day); updateWhen(); doSearch();
+    card=cards().find(c=>(+c.dataset.dep)%1440===dep);
+  }
+  if(card) openTrain(cardTrain(card));
+  return true;
+}
+
 // "Salir ahora", or the hour and day picked by hand
 function updateWhen(){
   document.getElementById('when-label').innerHTML =
@@ -2446,7 +2501,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   picker.addEventListener('click', e=>{ if(e.target===picker) popLayer(); });
 
   // Opens on the whole line, Federico Lacroze to General Lemos, so trains show at once
-  setRoute(...DEFAULT_ROUTE);
+  if(!openShared()) setRoute(...DEFAULT_ROUTE);
 
   // "Salir ahora" opens the day and the hour
   const whenBtn=document.getElementById('when-btn'), whenPanel=document.getElementById('when-panel');
@@ -2524,6 +2579,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('[data-share]').forEach(a=>{
     a.addEventListener('click',()=>{ if(typeof gtag==='function') gtag('event','share',{method:a.dataset.share}); });
   });
+
+  // Safari on iPhone ignores the viewport's no-zoom: stop its pinch outside the map
+  document.addEventListener('gesturestart', e=>{ if(!(e.target.closest && e.target.closest('.d-map'))) e.preventDefault(); }, {passive:false});
 
   // Delay reports: load them, then keep the live list current
   if(REPORTS_ON){
