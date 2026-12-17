@@ -421,6 +421,36 @@ html.locked{overflow:hidden}
   flex:none;min-height:44px;padding:0 .3rem;background:none;border:none;cursor:pointer;
   font-family:var(--font-body);font-size:.82rem;font-weight:700;color:var(--note-ink);text-decoration:underline;
 }
+/* The question as a toast: across the bottom on a phone, bottom right on desktop */
+.toast{
+  position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:400;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.5rem;row-gap:.8rem;
+  padding:.95rem .9rem 1rem 1rem;background:var(--white);border:1px solid var(--rule);border-radius:8px;
+  box-shadow:0 12px 32px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.2);
+}
+.toast[hidden]{display:none}
+.toast.enter{animation:toastIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.toast-q{font-size:1.05rem;font-weight:700;line-height:1.3;color:var(--ink)}
+.toast-sub{margin-top:.2rem;font-size:.82rem;font-weight:500;line-height:1.4;color:var(--ink-light);text-wrap:pretty}
+.toast-x{
+  width:44px;height:44px;margin:-.6rem -.5rem 0 0;display:grid;place-items:center;
+  background:none;border:none;border-radius:999px;color:var(--ink-light);cursor:pointer;
+}
+.toast-x:hover{background:var(--field);color:var(--ink)}
+.toast-x:focus-visible{outline:none;box-shadow:0 0 0 2px var(--teal)}
+.toast .report-fail{margin-top:-.3rem}
+.toast-sub .nw{white-space:nowrap}
+/* Room under the footer while the toast is up, in the footer's colour */
+body::after{content:'';display:block;height:var(--toast-pad,0);background:var(--footer)}
+@media(min-width:900px){.toast{left:auto;right:1.5rem;bottom:1.5rem;width:380px}}
+@media(prefers-reduced-motion:reduce){.toast.enter{animation:none}}
+
+/* Where the list runs into the next day */
+.day-line{color:var(--ink-mid);margin:.4rem 0 .1rem}
+.day-line::before,.day-line::after{background:var(--rule)}
+.day-line span{border-color:var(--rule)}
+
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* SHARE: in the footer, with the two logos */
@@ -860,6 +890,7 @@ footer{
       </div>
     </section>
     <div id="report-live" class="sr-only" role="status"></div>
+    <div id="report-toast" class="toast" role="region" aria-labelledby="toast-q" hidden></div>
 
   </div>
 
@@ -1095,7 +1126,8 @@ const S = { day:'weekday', orig:null, dest:null, isNow:true };
 const toM = t => { const[h,m]=t.split(':').map(Number); return h*60+m; };
 const fmM = n => { n=((n%1440)+1440)%1440; return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; };
 const nowStr = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
-const realDay = () => { const d=new Date(); const wd=d.getDay(); if(isHoliday(d)) return 'holiday'; return wd===0?'sunday':wd===6?'saturday':'weekday'; };
+const dayOf = d => { const wd=d.getDay(); if(isHoliday(d)) return 'holiday'; return wd===0?'sunday':wd===6?'saturday':'weekday'; };
+const realDay = () => dayOf(new Date());
 
 // How long until a train leaves, as shown on the right of its card
 function relLabel(diff){
@@ -1126,6 +1158,7 @@ const STATION_AT = [
 // a copy of it running on this computer (node worker/dev.mjs).
 const REPORTS_API     = TU_LIVE ? '/api/reports' : `http://${location.hostname}:8787/api/reports`;
 
+const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 // One ID per phone, so a rider counts once per train
@@ -1307,6 +1340,50 @@ function reportAsk(t, o, toLacroze, late){
   return `<div class="report-ask" role="group" aria-label="¿Pasó el tren de las ${fmM(t.depO)}?">${btn('no','No pasó')}${btn('yes','Sí pasó')}</div>`;
 }
 
+// ── REPORT TOAST ──────────────────────────────────────────────────────────────
+// The question floats over the page, as a map app asks about the road: across the
+// bottom on a phone, in the bottom right corner on desktop. It shows when the
+// question would have shown on the card, for one train at a time. ✕ hides it for
+// that train until the page is opened again.
+const toastGone = new Set();
+let toastKey = null;   // the train it is asking about, so a refresh does not replay its entrance
+
+function syncToast(t, o, term, late, ask){
+  const el=document.getElementById('report-toast');
+  if(!t){
+    el.hidden=true; toastKey=null;
+    document.body.style.removeProperty('--toast-pad');
+    return;
+  }
+  const fail = reportFailed && reportFailed.train===t.key ? `<div class="report-fail">${reportFailed.msg}</div>` : '';
+  el.innerHTML=`
+    <div class="toast-text">
+      <p class="toast-q" id="toast-q">¿Pasó el tren de las ${fmM(t.depO)}?</p>
+      <p class="toast-sub">En <span class="nw">${ST[o]}</span>, hacia <span class="nw">${term}</span>. <span class="nw">Debía salir</span> <span class="nw">hace ${late} min.</span></p>
+    </div>
+    <button type="button" class="toast-x" data-toast-close aria-label="Cerrar">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    ${ask}${fail}`;
+  el.classList.toggle('enter', toastKey!==t.key);
+  toastKey=t.key;
+  el.hidden=false;
+  // The page gets room at the bottom, so the toast never sits over the last train or the footer
+  document.body.style.setProperty('--toast-pad', (el.offsetHeight+20)+'px');
+
+  el.querySelector('[data-toast-close]').addEventListener('click',()=>{
+    toastGone.add(t.key);
+    syncToast(null);
+    say('Pregunta cerrada.');
+  });
+  el.querySelectorAll('[data-report]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      el.querySelectorAll('button').forEach(b=>b.disabled=true); // one tap, one request
+      sendReport(btn.dataset.train, o, btn.dataset.report);
+    });
+  });
+}
+
 // Keeps the live list, the waits and the report ages current while the page stays open
 function liveRefresh(){
   if(!S.isNow || S.orig===null || S.dest===null) return;
@@ -1448,12 +1525,12 @@ function doSearch(quiet){
 
   if(o===null||d===null){
     panel.innerHTML='<div class="results-empty"><p>Elegí origen y destino.</p></div>';
-    sel=null; syncDetail();
+    sel=null; syncDetail(); syncToast(null);
     return;
   }
   if(o===d){
     panel.innerHTML='<div class="results-empty"><p>Origen y destino deben ser diferentes.</p></div>';
-    sel=null; syncDetail();
+    sel=null; syncDetail(); syncToast(null);
     return;
   }
 
@@ -1471,8 +1548,15 @@ function doSearch(quiet){
   const from = live ? now : req;
   const trainId = `${todayKey()}|${toLacroze?'LC':'LM'}|`;
 
-  const all = deps.map(t=>{ const b=toM(t); return {depO:b+mO, arrD:b+mD, dur:mD-mO, key:trainId+t}; });
-  const trains = all.filter(t=>t.depO>=from).slice(0,6);
+  // The next 24 hours run into the following day, on that day's timetable. For right
+  // now that is tomorrow's real day; for a day picked by hand, the day that follows it.
+  const tmr = new Date(); tmr.setDate(tmr.getDate()+1);
+  const nextDay = S.isNow ? dayOf(tmr) : {weekday:'weekday', saturday:'sunday', sunday:'weekday', holiday:'weekday'}[S.day];
+  const nextDeps = toLacroze ? DL[nextDay] : DLC[nextDay];
+  const nextId = `${dateKey(tmr)}|${toLacroze?'LC':'LM'}|`;
+  const mk = (list, shift, id) => list.map(t=>{ const b=toM(t)+shift; return {depO:b+mO, arrD:b+mD, dur:mD-mO, key:id+t, next:shift>0}; });
+  const all = [...mk(deps, 0, trainId), ...mk(nextDeps, 1440, nextId)];
+  const trains = all.filter(t=>t.depO>=from && t.depO<from+1440);
 
   // The last train due here stays on screen, so a rider on the platform can say
   // it has not come. An earlier one stays while riders here, or before here, are
@@ -1482,6 +1566,14 @@ function doSearch(quiet){
     const recent = all.filter(t=>t.depO<now && now-t.depO<=LATE_WINDOW);
     const waited = t => { const s=trainStatus(t.key, toLacroze); return !!s && !s.gone(o) && s.nos.some(r=>r.st===o||s.beyond(o,r.st)); };
     past = recent.filter((t,i)=>(i===recent.length-1 && now-t.depO<=PAST_WINDOW) || waited(t)).slice(-2);
+  }
+
+  // The train the toast asks about: the earliest one due here that a rider can still answer for
+  let toastT=null, toastAsk='';
+  for(const t of past){
+    if(toastGone.has(t.key)) continue;
+    const a=reportAsk(t, o, toLacroze, now-t.depO);
+    if(a){ toastT=t; toastAsk=a; break; }
   }
 
   // The train right behind one reported late may be held up by it
@@ -1495,7 +1587,7 @@ function doSearch(quiet){
   const noMore='🚫 No hay más trenes en ese horario.<br>El servicio reinicia a la madrugada.';
   if(!trains.length && !past.length){
     panel.innerHTML=`<div class="no-trains" role="alert">${noMore}</div>`;
-    sel=null; syncDetail();
+    sel=null; syncDetail(); syncToast(null);
     return;
   }
 
@@ -1513,16 +1605,18 @@ function doSearch(quiet){
       <div class="rel" aria-hidden="true">hace ${late} min</div>
       ${badge}
       ${delayNote(t, o, toLacroze) || behind(t)}
-      ${reportAsk(t, o, toLacroze, late)}
-      ${reportFailed && reportFailed.train===t.key ? `<div class="report-fail">${reportFailed.msg}</div>` : ''}
+      ${reportFailed && reportFailed.train===t.key && t!==toastT ? `<div class="report-fail">${reportFailed.msg}</div>` : ''}
     </div>`;
   }).join('');
 
+  // Where the list crosses into the next day
+  const dayLine = `<div class="now-line day-line" aria-hidden="true"><span>${S.isNow?'Mañana':'Día siguiente'} · ${DAY_LBL[nextDay]}</span></div>`;
   const html=trains.map((t,i)=>{
     const isN=i===0;
     const w=showWait ? relLabel(t.depO-now) : null;
-    return `<div class="card${isN?' next':''}${i%2?' alt':''}" role="listitem" tabindex="0"
-      aria-label="${isN?'Próximo tren. ':''}Sale a las ${fmM(t.depO)} de ${ST[o]}, llega ${fmM(t.arrD)} a ${ST[d]}, hacia ${term}.${w?' Sale '+w.t+'.':''} Hacé clic para ver detalle."
+    const line = t.next && (i===0 || !trains[i-1].next) ? dayLine : '';
+    return `${line}<div class="card${isN?' next':''}${i%2?' alt':''}" role="listitem" tabindex="0"
+      aria-label="${isN?'Próximo tren. ':''}${t.next?(S.isNow?'Mañana. ':'Día siguiente. '):''}Sale a las ${fmM(t.depO)} de ${ST[o]}, llega ${fmM(t.arrD)} a ${ST[d]}, hacia ${term}.${w?' Sale '+w.t+'.':''} Hacé clic para ver detalle."
       data-dep="${t.depO}" data-arr="${t.arrD}" data-dur="${t.dur}" data-key="${t.key}">
       ${trip(t)}
       ${w ? `<div class="rel ${w.c}" aria-hidden="true">${w.t}</div>` : '<div></div>'}
@@ -1536,6 +1630,7 @@ function doSearch(quiet){
     <p class="results-note">Los horarios pueden variar +/- 3 minutos.</p>
     <div class="cards${quiet?' quiet':''}" role="list">${pastHtml}${nowLine}${html}</div>
     ${trains.length?'':`<div class="no-trains" style="margin-top:.6rem">${noMore}</div>`}`;
+  syncToast(toastT, o, term, toastT ? now-toastT.depO : 0, toastAsk);
 
   // Report buttons sit inside a card: keep their taps from opening the detail
   panel.querySelectorAll('[data-report],[data-undo]').forEach(btn=>{
